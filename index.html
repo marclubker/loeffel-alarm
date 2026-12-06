@@ -91,8 +91,75 @@
   <!-- Main App Shell: Centered mobile-first column -->
   <div id="app" class="relative mx-auto flex flex-col w-full max-w-[520px] h-[100dvh] bg-[var(--background)] border-x border-[var(--border)] overflow-hidden">
 
+    <!-- ==================== VIRTUAL 5€ GATE SCREEN ==================== -->
+    <div id="gateScreen" class="flex flex-col justify-between h-full w-full overflow-y-auto px-5 py-6 safe-top safe-bottom">
+      <div class="flex items-center justify-between">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)]">
+          🪙 100 % Virtuelles Spielgeld
+        </span>
+        <button id="gateSoundBtn" type="button" class="btn-press w-10 h-10 rounded-xl bg-[var(--card)] border border-[var(--border)] flex items-center justify-center text-base" aria-label="Ton an oder aus">
+          🔊
+        </button>
+      </div>
+
+      <div class="my-auto py-4 space-y-4 text-center">
+        <div class="mx-auto w-20 h-20 rounded-3xl bg-[var(--card)] border-2 border-[var(--border)] flex items-center justify-center text-5xl shadow-sm">
+          🥄
+        </div>
+        <div>
+          <h1 class="text-2xl font-extrabold tracking-tight">Löffel-Alarm!</h1>
+          <p class="text-xs text-[var(--muted-foreground)] mt-1">Brei &amp; BLW – Das Kleinkind-Fütter-Chaos</p>
+        </div>
+
+        <!-- Virtual 5€ Ticket Card -->
+        <div class="rounded-2xl bg-[var(--card)] border-2 border-[var(--border)] p-4 text-left space-y-3 shadow-sm">
+          <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-[var(--border)]">
+            <div>
+              <div class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Eintrittskarte</div>
+              <div class="text-base font-extrabold">All-You-Can-Feed Pass</div>
+            </div>
+            <div class="text-right">
+              <div class="text-2xl font-black text-amber-500 leading-none">5,00 €</div>
+              <div class="text-xs text-[var(--muted-foreground)]">Spielgeld</div>
+            </div>
+          </div>
+
+          <ul class="text-xs text-[var(--muted-foreground)] space-y-1.5">
+            <li class="flex items-center gap-2"><span>✅</span><span>Alle 6 Level + Endlos-Buffet inklusive</span></li>
+            <li class="flex items-center gap-2"><span>♾️</span><span><strong class="text-[var(--foreground)]">Unendlich oft spielbar</strong> – Spielgeld lädt gratis nach</span></li>
+            <li class="flex items-center gap-2"><span>📱</span><span>Kein echtes Geld, keine Zahlung, nur zum Spaß!</span></li>
+          </ul>
+
+          <!-- Virtual Wallet Info -->
+          <div class="rounded-xl bg-[var(--background)] border border-[var(--border)] p-3 flex items-center justify-between gap-2">
+            <div>
+              <div class="text-xs text-[var(--muted-foreground)]">Dein virtuelles Guthaben</div>
+              <div id="walletBalance" class="text-lg font-extrabold font-mono tabular-nums">50,00 €</div>
+            </div>
+            <button id="refillWalletBtn" type="button" class="btn-press px-3 py-2 rounded-xl text-xs font-bold bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)]">
+              +50 € gratis 💸
+            </button>
+          </div>
+          <div id="walletStats" class="text-xs text-center text-[var(--muted-foreground)]">
+            Bereits virtuell ausgegeben: 0,00 € (0× gespielt)
+          </div>
+        </div>
+
+        <!-- Primary Pay & Play Button -->
+        <button id="payAndPlayBtn" type="button" class="btn-press w-full py-4 px-4 rounded-2xl font-extrabold text-base bg-[var(--primary)] text-[var(--primary-foreground)] shadow-lg flex items-center justify-center gap-2">
+          <span>🪙</span>
+          <span>Virtuelle 5,00 € ausgeben &amp; Spielen</span>
+        </button>
+        <div id="gateFeedback" class="text-xs font-bold text-emerald-500 min-h-[1.25rem]"></div>
+      </div>
+
+      <div class="text-center text-xs text-[var(--muted-foreground)]">
+        Reines Spielgeld-Gimmick • Unbegrenzter Spielspaß
+      </div>
+    </div>
+
     <!-- ==================== MENU / LEVEL SELECT SCREEN ==================== -->
-    <div id="menuScreen" class="flex flex-col h-full w-full overflow-y-auto px-4 py-4 safe-top safe-bottom">
+    <div id="menuScreen" class="hidden flex-col h-full w-full overflow-y-auto px-4 py-4 safe-top safe-bottom">
       <!-- Header -->
       <div class="flex items-center justify-between gap-2 mb-3">
         <div>
@@ -102,9 +169,14 @@
           </h1>
           <p class="text-xs text-[var(--muted-foreground)]">Brei &amp; BLW – Das Kleinkind-Fütter-Chaos</p>
         </div>
-        <button id="menuSoundBtn" type="button" class="btn-press w-11 h-11 rounded-xl bg-[var(--card)] border border-[var(--border)] flex items-center justify-center text-lg" aria-label="Ton an oder aus">
-          🔊
-        </button>
+        <div class="flex items-center gap-1.5">
+          <button id="openGateBtn" type="button" class="btn-press h-11 px-2.5 rounded-xl bg-[var(--card)] border border-[var(--border)] flex items-center justify-center gap-1 text-xs font-bold" aria-label="Virtuelle Kasse">
+            <span>🪙</span><span id="menuWalletMini" class="font-mono tabular-nums">50€</span>
+          </button>
+          <button id="menuSoundBtn" type="button" class="btn-press w-11 h-11 rounded-xl bg-[var(--card)] border border-[var(--border)] flex items-center justify-center text-lg" aria-label="Ton an oder aus">
+            🔊
+          </button>
+        </div>
       </div>
 
       <!-- Quick How-To Card -->
@@ -461,11 +533,20 @@
     // ==================== SAVE STATE ====================
     const STORAGE_KEY = 'loeffel_alarm_save_v1';
     function loadSave() {
+      const defaults = {
+        unlocked: 1,
+        stars: {},
+        endlessBest: 0,
+        muted: false,
+        virtualWallet: 50,
+        virtualSpent: 0,
+        playsCount: 0
+      };
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) return JSON.parse(raw);
+        if (raw) return { ...defaults, ...JSON.parse(raw) };
       } catch (_) {}
-      return { unlocked: 1, stars: {}, endlessBest: 0, muted: false };
+      return defaults;
     }
     function writeSave(data) {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch (_) {}
@@ -525,6 +606,10 @@
       };
 
       switch (name) {
+        case 'coin':
+          tone(988, 988, 0.09, 'sine', 0.16, 0);
+          tone(1319, 1319, 0.22, 'sine', 0.16, 0.08);
+          break;
         case 'scoop':
           tone(280, 520, 0.09, 'sine', 0.12);
           break;
@@ -580,6 +665,16 @@
     }
 
     // ==================== DOM REFERENCES ====================
+    const gateScreen = document.getElementById('gateScreen');
+    const gateSoundBtn = document.getElementById('gateSoundBtn');
+    const walletBalance = document.getElementById('walletBalance');
+    const walletStats = document.getElementById('walletStats');
+    const refillWalletBtn = document.getElementById('refillWalletBtn');
+    const payAndPlayBtn = document.getElementById('payAndPlayBtn');
+    const gateFeedback = document.getElementById('gateFeedback');
+    const openGateBtn = document.getElementById('openGateBtn');
+    const menuWalletMini = document.getElementById('menuWalletMini');
+
     const menuScreen = document.getElementById('menuScreen');
     const gameScreen = document.getElementById('gameScreen');
     const levelList = document.getElementById('levelList');
@@ -638,6 +733,7 @@
     // ==================== SOUND UI SYNC ====================
     function syncSoundButtons() {
       const icon = saveData.muted ? '🔇' : '🔊';
+      gateSoundBtn.textContent = icon;
       menuSoundBtn.textContent = icon;
       gameSoundBtn.textContent = icon;
     }
@@ -647,9 +743,71 @@
       syncSoundButtons();
       if (!saveData.muted) ensureAudio();
     }
+    gateSoundBtn.addEventListener('click', toggleMute);
     menuSoundBtn.addEventListener('click', toggleMute);
     gameSoundBtn.addEventListener('click', toggleMute);
     syncSoundButtons();
+
+    // ==================== VIRTUAL 5€ GATE LOGIC ====================
+    function formatEuro(val) {
+      return `${Number(val).toFixed(2).replace('.', ',')} €`;
+    }
+
+    function syncWalletUI() {
+      walletBalance.textContent = formatEuro(saveData.virtualWallet);
+      walletStats.textContent = `Bereits virtuell ausgegeben: ${formatEuro(saveData.virtualSpent)} (${saveData.playsCount}× gespielt)`;
+      menuWalletMini.textContent = `${Math.round(saveData.virtualWallet)}€`;
+    }
+
+    refillWalletBtn.addEventListener('click', () => {
+      ensureAudio();
+      saveData.virtualWallet += 50;
+      writeSave(saveData);
+      syncWalletUI();
+      playSound('coin');
+      gateFeedback.textContent = '💸 +50,00 € Gratis-Spielgeld gutgeschrieben!';
+    });
+
+    payAndPlayBtn.addEventListener('click', () => {
+      ensureAudio();
+      let bonusMsg = '';
+      if (saveData.virtualWallet < 5) {
+        saveData.virtualWallet += 50;
+        bonusMsg = ' (inkl. +50 € Gratis-Nachschub!)';
+      }
+      saveData.virtualWallet -= 5;
+      saveData.virtualSpent += 5;
+      saveData.playsCount += 1;
+      if (saveData.virtualWallet < 5) {
+        saveData.virtualWallet += 50;
+        bonusMsg = ' • Elterngeld-Nachschub +50 €!';
+      }
+      writeSave(saveData);
+      syncWalletUI();
+      playSound('coin');
+      gateFeedback.textContent = `🪙 -5,00 € Spielgeld verbucht! Viel Spaß${bonusMsg}`;
+      payAndPlayBtn.disabled = true;
+
+      setTimeout(() => {
+        gateScreen.classList.add('hidden');
+        gateScreen.classList.remove('flex');
+        menuScreen.classList.remove('hidden');
+        menuScreen.classList.add('flex');
+        payAndPlayBtn.disabled = false;
+        gateFeedback.textContent = '';
+        renderMenu();
+      }, 260);
+    });
+
+    openGateBtn.addEventListener('click', () => {
+      menuScreen.classList.add('hidden');
+      menuScreen.classList.remove('flex');
+      gateScreen.classList.remove('hidden');
+      gateScreen.classList.add('flex');
+      syncWalletUI();
+    });
+
+    syncWalletUI();
 
     // ==================== MENU RENDERING ====================
     function renderMenu() {
@@ -1124,6 +1282,7 @@
       gameScreen.classList.add('hidden');
       gameScreen.classList.remove('flex');
       menuScreen.classList.remove('hidden');
+      menuScreen.classList.add('flex');
       renderMenu();
     }
     backBtn.addEventListener('click', returnToMenu);
