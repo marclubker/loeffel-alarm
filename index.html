@@ -1,0 +1,2329 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Löffel-Alarm! Brei &amp; BLW</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#fffbeb" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0f172a" media="(prefers-color-scheme: dark)" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🥄</text></svg>" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #fffbeb;
+      --foreground: #1e293b;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --muted-foreground: #64748b;
+      --primary: #f59e0b;
+      --primary-foreground: #ffffff;
+      --link: #d97706;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #0f172a;
+        --foreground: #f8fafc;
+        --card: #1e293b;
+        --border: #334155;
+        --muted-foreground: #94a3b8;
+        --primary: #f59e0b;
+        --primary-foreground: #0f172a;
+        --link: #fbbf24;
+      }
+    }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      overscroll-behavior: none;
+      touch-action: manipulation;
+    }
+    #gameCanvas {
+      touch-action: none;
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    .btn-press {
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+    }
+    .btn-press:active {
+      transform: scale(0.93);
+    }
+    @keyframes pulseRing {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.55); }
+      50% { box-shadow: 0 0 0 6px rgba(245, 158, 11, 0); }
+    }
+    .crave-glow {
+      animation: pulseRing 1.3s infinite;
+      border-color: #f59e0b !important;
+    }
+    .igitt-card {
+      opacity: 0.58;
+      border-color: #ef4444 !important;
+    }
+    @keyframes moodDanger {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+    .mood-low {
+      animation: moodDanger 0.6s infinite;
+    }
+    .safe-bottom {
+      padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+    }
+    .safe-top {
+      padding-top: max(0.35rem, env(safe-area-inset-top));
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased">
+
+  <!-- Main App Shell: Centered mobile-first column -->
+  <div id="app" class="relative mx-auto flex flex-col w-full max-w-[520px] h-[100dvh] bg-[var(--background)] border-x border-[var(--border)] overflow-hidden">
+
+    <!-- ==================== MENU / LEVEL SELECT SCREEN ==================== -->
+    <div id="menuScreen" class="flex flex-col h-full w-full overflow-y-auto px-4 py-4 safe-top safe-bottom">
+      <!-- Header -->
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <div>
+          <h1 class="text-2xl font-extrabold tracking-tight flex items-center gap-2">
+            <span>🥄</span>
+            <span>Löffel-Alarm!</span>
+          </h1>
+          <p class="text-xs text-[var(--muted-foreground)]">Brei &amp; BLW – Das Kleinkind-Fütter-Chaos</p>
+        </div>
+        <button id="menuSoundBtn" type="button" class="btn-press w-11 h-11 rounded-xl bg-[var(--card)] border border-[var(--border)] flex items-center justify-center text-lg" aria-label="Ton an oder aus">
+          🔊
+        </button>
+      </div>
+
+      <!-- Quick How-To Card -->
+      <div class="rounded-2xl bg-[var(--card)] border border-[var(--border)] p-3 mb-3 text-xs space-y-1.5">
+        <div class="font-bold text-sm flex items-center gap-1.5">
+          <span>👶</span><span>So funktioniert's auf Handy &amp; PC</span>
+        </div>
+        <div class="grid grid-cols-2 gap-2 text-[var(--muted-foreground)]">
+          <div class="rounded-xl bg-[var(--background)] p-2 border border-[var(--border)]">
+            <div class="font-semibold text-[var(--foreground)]">🥣 Brei füttern</div>
+            Ziehe von der Breischüssel zum Mund. Kreise = ✈️ Flugzeug!
+          </div>
+          <div class="rounded-xl bg-[var(--background)] p-2 border border-[var(--border)]">
+            <div class="font-semibold text-[var(--foreground)]">🥦 BLW-Stücke</div>
+            Tippe Essen aufs Tablett. Fange geworfene Stücke per Tipp!
+          </div>
+        </div>
+      </div>
+
+      <!-- Level Grid -->
+      <div class="flex items-center justify-between mb-2">
+        <h2 class="text-sm font-bold uppercase tracking-wider text-[var(--muted-foreground)]">Level auswählen</h2>
+        <button id="unlockAllBtn" type="button" class="text-xs underline text-[var(--link)] px-1 py-0.5">
+          Alle freischalten
+        </button>
+      </div>
+
+      <div id="levelList" class="grid grid-cols-1 gap-2.5 pb-4">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+
+    <!-- ==================== GAMEPLAY SCREEN ==================== -->
+    <div id="gameScreen" class="hidden flex-col h-full w-full overflow-hidden">
+
+      <!-- Compact Top HUD -->
+      <header class="safe-top px-2.5 pb-1.5 bg-[var(--card)] border-b border-[var(--border)] shrink-0 z-10">
+        <div class="flex items-center justify-between gap-1.5 mb-1.5">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <button id="backBtn" type="button" class="btn-press w-9 h-9 rounded-lg bg-[var(--background)] border border-[var(--border)] flex items-center justify-center text-sm font-bold shrink-0" aria-label="Menü">
+              ←
+            </button>
+            <div class="min-w-0">
+              <div id="hudLevelTitle" class="text-xs font-extrabold truncate">Lv 1: Erster Löffel</div>
+              <div id="hudSubInfo" class="text-xs text-[var(--muted-foreground)] truncate">Sauberkeit: 100%</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <div id="hudTimer" class="px-2.5 py-1 rounded-lg bg-[var(--background)] border border-[var(--border)] font-mono text-xs font-bold tabular-nums">
+              ⏱ 65s
+            </div>
+            <button id="gameSoundBtn" type="button" class="btn-press w-9 h-9 rounded-lg bg-[var(--background)] border border-[var(--border)] flex items-center justify-center text-sm" aria-label="Ton">
+              🔊
+            </button>
+          </div>
+        </div>
+
+        <!-- Two Progress Bars: Fullness & Mood -->
+        <div class="grid grid-cols-2 gap-2">
+          <!-- Sättigung -->
+          <div>
+            <div class="flex justify-between text-xs font-semibold mb-0.5">
+              <span>🥣 Satt</span>
+              <span id="hudFullnessPct" class="font-mono tabular-nums">0%</span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-[var(--background)] border border-[var(--border)] overflow-hidden">
+              <div id="hudFullnessBar" class="h-full rounded-full transition-all duration-150" style="width: 0%; background: linear-gradient(90deg, #f59e0b, #22c55e);"></div>
+            </div>
+          </div>
+          <!-- Laune -->
+          <div id="hudMoodWrap">
+            <div class="flex justify-between text-xs font-semibold mb-0.5">
+              <span id="hudMoodLabel">😊 Laune</span>
+              <span id="hudMoodPct" class="font-mono tabular-nums">100%</span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-[var(--background)] border border-[var(--border)] overflow-hidden">
+              <div id="hudMoodBar" class="h-full rounded-full transition-all duration-150" style="width: 100%; background: #22c55e;"></div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Interactive Canvas Area -->
+      <div id="canvasWrap" class="relative flex-1 w-full min-h-0 overflow-hidden">
+        <canvas id="gameCanvas"></canvas>
+
+        <!-- Floating Status Banner (e.g. "NEU: IGITT!", "FLUGZEUG!", etc.) -->
+        <div id="toastBanner" class="pointer-events-none absolute top-2 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full text-xs font-bold shadow-md opacity-0 transition-opacity duration-200 whitespace-nowrap" style="background: rgba(15, 23, 42, 0.85); color: #fff;">
+        </div>
+      </div>
+
+      <!-- Bottom Thumb-Friendly Control Dock -->
+      <footer class="safe-bottom px-2 pt-2 bg-[var(--card)] border-t border-[var(--border)] shrink-0 z-10 space-y-2">
+        <!-- Row 1: Food Dock (Brei + BLW) -->
+        <div id="foodDock" class="flex items-stretch justify-center gap-1.5">
+          <!-- Populated dynamically per level -->
+        </div>
+
+        <!-- Row 2: Parent Tricks (Power-Ups) -->
+        <div class="grid grid-cols-4 gap-1.5">
+          <button id="trickAirplane" type="button" class="btn-press relative overflow-hidden rounded-xl py-1.5 px-1 bg-[var(--background)] border border-[var(--border)] flex flex-col items-center justify-center text-xs font-semibold">
+            <span class="text-base leading-none">✈️</span>
+            <span class="mt-0.5">Flugzeug</span>
+            <div class="cd-overlay absolute inset-0 bg-black/45 flex items-center justify-center text-white font-mono text-xs font-bold hidden"></div>
+          </button>
+          <button id="trickWater" type="button" class="btn-press relative overflow-hidden rounded-xl py-1.5 px-1 bg-[var(--background)] border border-[var(--border)] flex flex-col items-center justify-center text-xs font-semibold">
+            <span class="text-base leading-none">🥤</span>
+            <span class="mt-0.5">Wasser</span>
+            <div class="cd-overlay absolute inset-0 bg-black/45 flex items-center justify-center text-white font-mono text-xs font-bold hidden"></div>
+          </button>
+          <button id="trickRattle" type="button" class="btn-press relative overflow-hidden rounded-xl py-1.5 px-1 bg-[var(--background)] border border-[var(--border)] flex flex-col items-center justify-center text-xs font-semibold">
+            <span class="text-base leading-none">🧸</span>
+            <span class="mt-0.5">Rassel</span>
+            <div class="cd-overlay absolute inset-0 bg-black/45 flex items-center justify-center text-white font-mono text-xs font-bold hidden"></div>
+          </button>
+          <button id="trickWipe" type="button" class="btn-press relative overflow-hidden rounded-xl py-1.5 px-1 bg-[var(--background)] border border-[var(--border)] flex flex-col items-center justify-center text-xs font-semibold">
+            <span class="text-base leading-none">🧻</span>
+            <span class="mt-0.5">Tuch</span>
+            <div class="cd-overlay absolute inset-0 bg-black/45 flex items-center justify-center text-white font-mono text-xs font-bold hidden"></div>
+          </button>
+        </div>
+      </footer>
+    </div>
+
+    <!-- ==================== OVERLAY MODAL (Level Intro / Win / Lose) ==================== -->
+    <div id="modalOverlay" class="hidden absolute inset-0 z-30 flex items-center justify-center p-4" style="background: rgba(0,0,0,0.58); backdrop-filter: blur(4px);">
+      <div class="w-full max-w-sm rounded-2xl bg-[var(--card)] border border-[var(--border)] p-5 shadow-2xl text-center space-y-3">
+        <div id="modalEmoji" class="text-5xl">🥣</div>
+        <h2 id="modalTitle" class="text-xl font-extrabold">Level 1: Erster Löffel</h2>
+        <div id="modalStars" class="hidden text-3xl tracking-widest">⭐⭐⭐</div>
+        <p id="modalDesc" class="text-xs text-[var(--muted-foreground)] leading-relaxed"></p>
+        <div id="modalStats" class="hidden grid grid-cols-3 gap-2 pt-1 text-xs">
+          <div class="rounded-xl bg-[var(--background)] border border-[var(--border)] p-2">
+            <div class="text-[var(--muted-foreground)]">Sauber</div>
+            <div id="statClean" class="font-bold text-sm">100%</div>
+          </div>
+          <div class="rounded-xl bg-[var(--background)] border border-[var(--border)] p-2">
+            <div class="text-[var(--muted-foreground)]">Laune</div>
+            <div id="statMood" class="font-bold text-sm">90%</div>
+          </div>
+          <div class="rounded-xl bg-[var(--background)] border border-[var(--border)] p-2">
+            <div class="text-[var(--muted-foreground)]">Punkte</div>
+            <div id="statScore" class="font-bold text-sm">1200</div>
+          </div>
+        </div>
+        <div id="modalActions" class="flex flex-col gap-2 pt-2">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+  (() => {
+    'use strict';
+
+    // ==================== FOOD DEFINITIONS ====================
+    const FOODS = {
+      brei: {
+        id: 'brei',
+        name: 'Brei',
+        emoji: '🥣',
+        type: 'brei',
+        color: '#f97316',
+        fullness: 13,
+        mood: 5
+      },
+      banane: {
+        id: 'banane',
+        name: 'Banane',
+        emoji: '🍌',
+        type: 'blw',
+        color: '#facc15',
+        fullness: 11,
+        mood: 6
+      },
+      brokkoli: {
+        id: 'brokkoli',
+        name: 'Brokkoli',
+        emoji: '🥦',
+        type: 'blw',
+        color: '#22c55e',
+        fullness: 12,
+        mood: 5
+      },
+      avocado: {
+        id: 'avocado',
+        name: 'Avocado',
+        emoji: '🥑',
+        type: 'blw',
+        color: '#84cc16',
+        fullness: 12,
+        mood: 6
+      },
+      nudeln: {
+        id: 'nudeln',
+        name: 'Nudeln',
+        emoji: '🍝',
+        type: 'blw',
+        color: '#fbbf24',
+        fullness: 13,
+        mood: 7
+      },
+      beeren: {
+        id: 'beeren',
+        name: 'Beeren',
+        emoji: '🫐',
+        type: 'blw',
+        color: '#6366f1',
+        fullness: 10,
+        mood: 8
+      }
+    };
+
+    // ==================== LEVEL CONFIGURATIONS ====================
+    const LEVELS = [
+      {
+        id: 1,
+        name: 'Erster Löffel',
+        subtitle: 'Nur Brei • Sanfter Einstieg',
+        emoji: '🥕',
+        breiColor: '#f97316',
+        breiName: 'Karottenbrei',
+        foods: ['brei'],
+        time: 65,
+        moodDrain: 0.75,
+        headTurnChance: 0.28,
+        slapChance: 0,
+        throwChance: 0,
+        cravings: false,
+        dog: false,
+        picky: false,
+        bossSplatter: false,
+        tip: 'Ziehe von der 🥣 Brei-Schüssel zum Mund, wenn er offen ist! Dreht das Kind den Kopf weg, mache Kreise mit dem Löffel oder tippe ✈️ Flugzeug.'
+      },
+      {
+        id: 2,
+        name: 'Fingerfood-Entdecker',
+        subtitle: 'BLW-Start • Schwerkraft-Test!',
+        emoji: '🥦',
+        breiColor: '#eab308',
+        breiName: 'Kürbisbrei',
+        foods: ['brei', 'banane', 'brokkoli'],
+        time: 70,
+        moodDrain: 1.0,
+        headTurnChance: 0.25,
+        slapChance: 0,
+        throwChance: 0.38,
+        cravings: false,
+        dog: false,
+        picky: false,
+        bossSplatter: false,
+        tip: 'Neu: Tippe auf 🍌 Banane oder 🥦 Brokkoli, um Stücke aufs Tablett zu legen. Wenn das Kind frech grinst und wirft, tippe das fallende Stück schnell an!'
+      },
+      {
+        id: 3,
+        name: 'Löffel-Slap & Mix',
+        subtitle: 'Wünsche & Patschehändchen',
+        emoji: '✋',
+        breiColor: '#84cc16',
+        breiName: 'Erbsenbrei',
+        foods: ['brei', 'banane', 'brokkoli', 'avocado'],
+        time: 75,
+        moodDrain: 1.25,
+        headTurnChance: 0.32,
+        slapChance: 0.34,
+        throwChance: 0.42,
+        cravings: true,
+        dog: false,
+        picky: false,
+        bossSplatter: false,
+        tip: 'Achtung: Achte auf die Gedankenblase! Außerdem hebt das Kind jetzt die Hand zum Löffel-Slap (roter Ring) – zieh den Löffel kurz weg oder nutze die 🧸 Rassel!'
+      },
+      {
+        id: 4,
+        name: 'Der hungrige Hund',
+        subtitle: 'Bello lauert unterm Stuhl!',
+        emoji: '🐶',
+        breiColor: '#f59e0b',
+        breiName: 'Süßkartoffel',
+        foods: ['brei', 'banane', 'brokkoli', 'avocado', 'nudeln'],
+        time: 80,
+        moodDrain: 1.45,
+        headTurnChance: 0.36,
+        slapChance: 0.38,
+        throwChance: 0.48,
+        cravings: true,
+        dog: true,
+        picky: false,
+        bossSplatter: false,
+        tip: 'Bello schleicht unter dem Hochstuhl! Lass kein BLW-Stück zu ihm fallen, sonst schnappt er es weg und das Chaos steigt.'
+      },
+      {
+        id: 5,
+        name: 'Zahnungs-Tag',
+        subtitle: 'Picky Eater & schnelle Laune',
+        emoji: '😖',
+        breiColor: '#a855f7',
+        breiName: 'Beerenbrei',
+        foods: ['brei', 'banane', 'brokkoli', 'avocado', 'nudeln', 'beeren'],
+        time: 85,
+        moodDrain: 1.8,
+        headTurnChance: 0.40,
+        slapChance: 0.42,
+        throwChance: 0.50,
+        cravings: true,
+        dog: true,
+        picky: true,
+        bossSplatter: false,
+        tip: 'Zahnungs-Tag! Eine Zutat wird plötzlich mit ❌ als „IGITT!“ abgelehnt (wechselt regelmäßig). Gib regelmäßig 🥤 Wasser für gute Laune!'
+      },
+      {
+        id: 6,
+        name: 'Spaghetti-Bolognese-Finale',
+        subtitle: 'BOSS-LEVEL • Maximales Chaos',
+        emoji: '🍝',
+        breiColor: '#dc2626',
+        breiName: 'Bolognese-Brei',
+        foods: ['brei', 'banane', 'brokkoli', 'avocado', 'nudeln', 'beeren'],
+        time: 90,
+        moodDrain: 2.05,
+        headTurnChance: 0.44,
+        slapChance: 0.50,
+        throwChance: 0.55,
+        cravings: true,
+        dog: true,
+        picky: true,
+        bossSplatter: true,
+        tip: 'Das große Finale! Tomatensoße überall – wische Spritzer mit dem Finger oder dem 🧻 Tuch weg, fange Nudeln vor Bello und meistere alle Wünsche!'
+      },
+      {
+        id: 7,
+        name: 'Endlos-Buffet',
+        subtitle: '∞ Highscore-Jagd • Wird immer schneller',
+        emoji: '🏆',
+        breiColor: '#ef4444',
+        breiName: 'Überraschungsbrei',
+        foods: ['brei', 'banane', 'brokkoli', 'avocado', 'nudeln', 'beeren'],
+        time: 999,
+        endless: true,
+        moodDrain: 1.35,
+        headTurnChance: 0.35,
+        slapChance: 0.38,
+        throwChance: 0.45,
+        cravings: true,
+        dog: true,
+        picky: true,
+        bossSplatter: true,
+        tip: 'Endlos-Modus! Jede 100% Sättigung startet den nächsten Gang mit höherem Tempo. Wie viele Punkte schaffst du, bevor die Laune kippt?'
+      }
+    ];
+
+    // ==================== SAVE STATE ====================
+    const STORAGE_KEY = 'loeffel_alarm_save_v1';
+    function loadSave() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (_) {}
+      return { unlocked: 1, stars: {}, endlessBest: 0, muted: false };
+    }
+    function writeSave(data) {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch (_) {}
+    }
+    let saveData = loadSave();
+
+    // ==================== WEB AUDIO ENGINE ====================
+    let audioCtx = null;
+    function ensureAudio() {
+      if (saveData.muted) return null;
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playSound(name) {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+
+      const tone = (freq1, freq2, dur, type = 'sine', vol = 0.16, delay = 0) => {
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        o.type = type;
+        o.frequency.setValueAtTime(freq1, now + delay);
+        if (freq2 !== freq1) {
+          o.frequency.exponentialRampToValueAtTime(Math.max(30, freq2), now + delay + dur);
+        }
+        g.gain.setValueAtTime(0.001, now + delay);
+        g.gain.linearRampToValueAtTime(vol, now + delay + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.001, now + delay + dur);
+        o.connect(g).connect(ctx.destination);
+        o.start(now + delay);
+        o.stop(now + delay + dur + 0.02);
+      };
+
+      const noiseBurst = (dur, filterFreq, vol = 0.18) => {
+        const bufferSize = Math.floor(ctx.sampleRate * dur);
+        const buf = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / bufferSize);
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(filterFreq, now);
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(vol, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        src.connect(filter).connect(g).connect(ctx.destination);
+        src.start(now);
+      };
+
+      switch (name) {
+        case 'scoop':
+          tone(280, 520, 0.09, 'sine', 0.12);
+          break;
+        case 'chomp':
+          tone(340, 520, 0.08, 'triangle', 0.16, 0);
+          tone(460, 680, 0.09, 'triangle', 0.15, 0.09);
+          break;
+        case 'airplane':
+          tone(220, 440, 0.25, 'sawtooth', 0.07, 0);
+          tone(440, 310, 0.2, 'sawtooth', 0.06, 0.24);
+          break;
+        case 'splat':
+          noiseBurst(0.18, 700, 0.24);
+          tone(160, 55, 0.16, 'sine', 0.22);
+          break;
+        case 'catch':
+          tone(523, 784, 0.1, 'sine', 0.15, 0);
+          tone(784, 1046, 0.12, 'sine', 0.14, 0.08);
+          break;
+        case 'bark':
+          tone(320, 180, 0.09, 'sawtooth', 0.13, 0);
+          tone(360, 200, 0.11, 'sawtooth', 0.13, 0.12);
+          break;
+        case 'giggle':
+          tone(600, 820, 0.07, 'sine', 0.12, 0);
+          tone(720, 960, 0.07, 'sine', 0.12, 0.08);
+          tone(840, 1100, 0.09, 'sine', 0.12, 0.16);
+          break;
+        case 'whine':
+          tone(440, 260, 0.25, 'triangle', 0.14, 0);
+          break;
+        case 'wipe':
+          noiseBurst(0.14, 1800, 0.12);
+          break;
+        case 'sip':
+          tone(380, 660, 0.08, 'sine', 0.12, 0);
+          tone(450, 740, 0.08, 'sine', 0.12, 0.09);
+          break;
+        case 'rattle':
+          noiseBurst(0.06, 3200, 0.12);
+          setTimeout(() => noiseBurst(0.06, 3400, 0.12), 75);
+          break;
+        case 'throw':
+          tone(300, 620, 0.13, 'sine', 0.1);
+          break;
+        case 'win':
+          [523, 659, 784, 1046].forEach((f, i) => tone(f, f * 1.02, 0.18, 'triangle', 0.16, i * 0.11));
+          break;
+        case 'lose':
+          [392, 349, 311, 261].forEach((f, i) => tone(f, f * 0.96, 0.22, 'sawtooth', 0.1, i * 0.16));
+          break;
+      }
+    }
+
+    // ==================== DOM REFERENCES ====================
+    const menuScreen = document.getElementById('menuScreen');
+    const gameScreen = document.getElementById('gameScreen');
+    const levelList = document.getElementById('levelList');
+    const menuSoundBtn = document.getElementById('menuSoundBtn');
+    const gameSoundBtn = document.getElementById('gameSoundBtn');
+    const unlockAllBtn = document.getElementById('unlockAllBtn');
+    const backBtn = document.getElementById('backBtn');
+
+    const hudLevelTitle = document.getElementById('hudLevelTitle');
+    const hudSubInfo = document.getElementById('hudSubInfo');
+    const hudTimer = document.getElementById('hudTimer');
+    const hudFullnessPct = document.getElementById('hudFullnessPct');
+    const hudFullnessBar = document.getElementById('hudFullnessBar');
+    const hudMoodWrap = document.getElementById('hudMoodWrap');
+    const hudMoodLabel = document.getElementById('hudMoodLabel');
+    const hudMoodPct = document.getElementById('hudMoodPct');
+    const hudMoodBar = document.getElementById('hudMoodBar');
+    const foodDock = document.getElementById('foodDock');
+    const toastBanner = document.getElementById('toastBanner');
+
+    const trickBtns = {
+      airplane: document.getElementById('trickAirplane'),
+      water: document.getElementById('trickWater'),
+      rattle: document.getElementById('trickRattle'),
+      wipe: document.getElementById('trickWipe')
+    };
+
+    const modalOverlay = document.getElementById('modalOverlay');
+    const modalEmoji = document.getElementById('modalEmoji');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalStars = document.getElementById('modalStars');
+    const modalDesc = document.getElementById('modalDesc');
+    const modalStats = document.getElementById('modalStats');
+    const statClean = document.getElementById('statClean');
+    const statMood = document.getElementById('statMood');
+    const statScore = document.getElementById('statScore');
+    const modalActions = document.getElementById('modalActions');
+
+    const canvasWrap = document.getElementById('canvasWrap');
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+
+    // ==================== THEME DETECTION ====================
+    function isLightTheme() {
+      if (document.documentElement.classList.contains('light')) return true;
+      if (document.documentElement.classList.contains('dark')) return false;
+      const bg = getComputedStyle(document.body).backgroundColor;
+      const m = bg.match(/\d+/g);
+      if (m && m.length >= 3) {
+        const lum = 0.299 * +m[0] + 0.587 * +m[1] + 0.114 * +m[2];
+        return lum > 130;
+      }
+      return true;
+    }
+
+    // ==================== SOUND UI SYNC ====================
+    function syncSoundButtons() {
+      const icon = saveData.muted ? '🔇' : '🔊';
+      menuSoundBtn.textContent = icon;
+      gameSoundBtn.textContent = icon;
+    }
+    function toggleMute() {
+      saveData.muted = !saveData.muted;
+      writeSave(saveData);
+      syncSoundButtons();
+      if (!saveData.muted) ensureAudio();
+    }
+    menuSoundBtn.addEventListener('click', toggleMute);
+    gameSoundBtn.addEventListener('click', toggleMute);
+    syncSoundButtons();
+
+    // ==================== MENU RENDERING ====================
+    function renderMenu() {
+      levelList.innerHTML = '';
+      LEVELS.forEach(lvl => {
+        const locked = lvl.id > saveData.unlocked && !lvl.endless;
+        const endlessLocked = lvl.endless && saveData.unlocked < 4;
+        const isLocked = locked || endlessLocked;
+        const stars = saveData.stars[lvl.id] || 0;
+
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.disabled = isLocked;
+        card.className = `btn-press w-full text-left rounded-2xl p-3 bg-[var(--card)] border border-[var(--border)] flex items-center gap-3 ${isLocked ? 'opacity-50 cursor-not-allowed' : 'hover:border-[var(--primary)] cursor-pointer'}`;
+
+        let rightBadge = '';
+        if (isLocked) {
+          rightBadge = `<span class="text-lg">🔒</span>`;
+        } else if (lvl.endless) {
+          rightBadge = `<div class="text-right"><div class="text-xs text-[var(--muted-foreground)]">Rekord</div><div class="font-mono font-bold text-xs">${saveData.endlessBest || 0}</div></div>`;
+        } else {
+          const s = '⭐'.repeat(stars) + '☆'.repeat(3 - stars);
+          rightBadge = `<div class="text-sm tracking-tight">${s}</div>`;
+        }
+
+        card.innerHTML = `
+          <div class="w-12 h-12 rounded-xl bg-[var(--background)] border border-[var(--border)] flex items-center justify-center text-2xl shrink-0">
+            ${lvl.emoji}
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="font-bold text-sm truncate">${lvl.endless ? '∞' : 'Level ' + lvl.id}: ${lvl.name}</div>
+            <div class="text-xs text-[var(--muted-foreground)] truncate">${lvl.subtitle}</div>
+          </div>
+          <div class="shrink-0">${rightBadge}</div>
+        `;
+
+        if (!isLocked) {
+          card.addEventListener('click', () => {
+            ensureAudio();
+            openLevel(lvl);
+          });
+        }
+        levelList.appendChild(card);
+      });
+    }
+
+    unlockAllBtn.addEventListener('click', () => {
+      saveData.unlocked = 7;
+      writeSave(saveData);
+      renderMenu();
+      playSound('catch');
+    });
+
+    // ==================== GAME STATE ====================
+    let rafId = null;
+    let lastTime = 0;
+    let cw = 360;
+    let ch = 460;
+    let dpr = 1;
+
+    const state = {
+      running: false,
+      paused: false,
+      level: LEVELS[0],
+      wave: 1,
+      timeLeft: 65,
+      fullness: 0,
+      mood: 100,
+      cleanliness: 100,
+      score: 0,
+      combo: 0,
+
+      // Craving & Picky
+      craving: null,
+      cravingTimer: 0,
+      igittFood: null,
+      igittTimer: 0,
+
+      // Boss periodic splatter
+      bossSplatterTimer: 9,
+
+      // Toddler state machine
+      toddler: {
+        mode: 'curious', // curious, mouth_open, head_turned, chewing, slap_windup, slapping, yuck, distracted
+        timer: 2.0,
+        mouthOpenness: 0.4,
+        headAngle: 0,
+        chewPhase: 0,
+        blinkTimer: 2.5,
+        blinking: false,
+        slapHandX: 0,
+        slapHandY: 0,
+        slapSide: 1,
+        faceSmudges: [], // {rx, ry, r, color}
+        bibStains: [],   // {rx, ry, r, color}
+        reachingItem: null,
+        reachProgress: 0,
+        willThrow: false
+      },
+
+      // Spoon interaction
+      spoon: {
+        active: false,
+        loaded: false,
+        x: 0,
+        y: 0,
+        vx: 0,
+        vy: 0,
+        isTouch: false,
+        trail: [],
+        airplaneCharge: 0,
+        airplaneActiveTimer: 0,
+        slappedCooldown: 0
+      },
+
+      // BLW pieces on tray & falling
+      trayItems: [],   // {id, foodId, x, y, slot, wobble, beingReached, scale}
+      fallingItems: [], // {id, foodId, x, y, vx, vy, rot, vrot, caught, radius}
+
+      // Screen splatters
+      splatters: [], // {id, x, y, r, color, alpha, blobs: [...]}
+
+      // Floating feedback texts & particles
+      popups: [], // {x, y, vy, text, color, life, maxLife}
+      particles: [], // {x, y, vx, vy, r, color, life}
+
+      // Dog (Level 4+)
+      dog: {
+        x: 100,
+        dir: 1,
+        speed: 75,
+        jumpY: 0,
+        barkTimer: 0
+      },
+
+      // Cooldowns for Parent Tricks (in seconds)
+      cooldowns: {
+        airplane: 0,
+        water: 0,
+        rattle: 0,
+        wipe: 0
+      },
+      maxCooldowns: {
+        airplane: 6,
+        water: 9,
+        rattle: 12,
+        wipe: 5
+      },
+
+      // Rattle visual
+      rattleAnim: 0,
+      waterAnim: 0
+    };
+
+    let nextEntityId = 1;
+    let toastTimeout = null;
+
+    function showToast(msg, color = 'rgba(15,23,42,0.88)') {
+      toastBanner.textContent = msg;
+      toastBanner.style.background = color;
+      toastBanner.style.opacity = '1';
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toastBanner.style.opacity = '0';
+      }, 1700);
+    }
+
+    // ==================== LAYOUT GEOMETRY HELPERS ====================
+    function getLayout() {
+      const cx = cw * 0.5;
+      const headR = Math.min(cw * 0.19, ch * 0.165, 76);
+      const headY = Math.max(headR + 46, ch * 0.34);
+      const mouthX = cx + state.toddler.headAngle * headR * 0.55;
+      const mouthY = headY + headR * 0.32;
+      const trayTop = Math.min(ch - 82, headY + headR * 1.55);
+      const trayH = 44;
+      const trayW = Math.min(cw * 0.88, 360);
+      const trayLeft = cx - trayW / 2;
+      const floorY = ch - 18;
+      return { cx, headR, headY, mouthX, mouthY, trayTop, trayH, trayW, trayLeft, floorY };
+    }
+
+    function resizeCanvas() {
+      const rect = canvasWrap.getBoundingClientRect();
+      cw = Math.max(280, rect.width);
+      ch = Math.max(260, rect.height);
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(cw * dpr);
+      canvas.height = Math.round(ch * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    window.addEventListener('resize', () => {
+      if (!gameScreen.classList.contains('hidden')) {
+        resizeCanvas();
+        repositionTrayItems();
+      }
+    });
+    window.addEventListener('themechange', () => {
+      if (state.running) render();
+    });
+
+    function repositionTrayItems() {
+      const L = getLayout();
+      state.trayItems.forEach(item => {
+        item.x = L.trayLeft + L.trayW * (0.2 + item.slot * 0.3);
+        item.y = L.trayTop + 14;
+      });
+    }
+
+    // ==================== FOOD DOCK BUILDER ====================
+    function buildFoodDock() {
+      foodDock.innerHTML = '';
+      const lvl = state.level;
+      lvl.foods.forEach(fid => {
+        const f = FOODS[fid];
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.dataset.foodId = fid;
+        btn.className = 'btn-press relative flex-1 min-w-0 max-w-[84px] py-2 px-1 rounded-xl bg-[var(--background)] border-2 border-[var(--border)] flex flex-col items-center justify-center touch-none';
+
+        const label = fid === 'brei' ? 'Brei' : f.name;
+        btn.innerHTML = `
+          <span class="text-2xl leading-none pointer-events-none">${f.emoji}</span>
+          <span class="text-xs font-bold mt-1 truncate max-w-full pointer-events-none">${label}</span>
+          <span class="igitt-badge hidden absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-red-500 text-white text-xs font-extrabold flex items-center justify-center shadow">✕</span>
+        `;
+
+        if (f.type === 'brei') {
+          // Start dragging spoon directly from the Brei bowl!
+          btn.addEventListener('pointerdown', (e) => {
+            if (!state.running || state.paused) return;
+            e.preventDefault();
+            ensureAudio();
+            startSpoonFromEvent(e);
+          });
+        } else {
+          // Tap to place BLW piece on tray
+          btn.addEventListener('pointerdown', (e) => {
+            if (!state.running || state.paused) return;
+            e.preventDefault();
+            ensureAudio();
+            placeBLWOnTray(fid);
+          });
+        }
+        foodDock.appendChild(btn);
+      });
+      syncFoodDockHighlights();
+    }
+
+    function syncFoodDockHighlights() {
+      const buttons = foodDock.querySelectorAll('button[data-food-id]');
+      buttons.forEach(btn => {
+        const fid = btn.dataset.foodId;
+        const isCraved = state.craving === fid && state.igittFood !== fid;
+        const isIgitt = state.igittFood === fid;
+        btn.classList.toggle('crave-glow', isCraved);
+        btn.classList.toggle('igitt-card', isIgitt);
+        const badge = btn.querySelector('.igitt-badge');
+        if (badge) badge.classList.toggle('hidden', !isIgitt);
+      });
+    }
+
+    // ==================== LEVEL START & MODALS ====================
+    function openLevel(lvl) {
+      state.level = lvl;
+      menuScreen.classList.add('hidden');
+      gameScreen.classList.remove('hidden');
+      gameScreen.classList.add('flex');
+      resizeCanvas();
+      resetLevelState();
+      buildFoodDock();
+      render();
+      showIntroModal(lvl);
+    }
+
+    function resetLevelState() {
+      const lvl = state.level;
+      state.running = false;
+      state.paused = true;
+      state.wave = 1;
+      state.timeLeft = lvl.time;
+      state.fullness = 0;
+      state.mood = 100;
+      state.cleanliness = 100;
+      state.score = 0;
+      state.combo = 0;
+
+      state.craving = null;
+      state.cravingTimer = 2.0;
+      state.igittFood = null;
+      state.igittTimer = lvl.picky ? 7.0 : 999;
+      state.bossSplatterTimer = lvl.bossSplatter ? 11.0 : 999;
+
+      state.toddler = {
+        mode: 'mouth_open',
+        timer: 2.6,
+        mouthOpenness: 1,
+        headAngle: 0,
+        chewPhase: 0,
+        blinkTimer: 2.2,
+        blinking: false,
+        slapHandX: 0,
+        slapHandY: 0,
+        slapSide: 1,
+        faceSmudges: [],
+        bibStains: [],
+        reachingItem: null,
+        reachProgress: 0,
+        willThrow: false
+      };
+
+      state.spoon = {
+        active: false,
+        loaded: false,
+        x: cw * 0.5,
+        y: ch * 0.85,
+        vx: 0,
+        vy: 0,
+        isTouch: false,
+        trail: [],
+        airplaneCharge: 0,
+        airplaneActiveTimer: 0,
+        slappedCooldown: 0
+      };
+
+      state.trayItems = [];
+      state.fallingItems = [];
+      state.splatters = [];
+      state.popups = [];
+      state.particles = [];
+      state.dog = { x: cw * 0.25, dir: 1, speed: 78, jumpY: 0, barkTimer: 0 };
+      state.cooldowns = { airplane: 0, water: 0, rattle: 0, wipe: 0 };
+      state.rattleAnim = 0;
+      state.waterAnim = 0;
+
+      if (lvl.cravings) pickNewCraving();
+      updateHUD();
+    }
+
+    function showIntroModal(lvl) {
+      modalEmoji.textContent = lvl.emoji;
+      modalTitle.textContent = lvl.endless ? `∞ ${lvl.name}` : `Level ${lvl.id}: ${lvl.name}`;
+      modalStars.classList.add('hidden');
+      modalStats.classList.add('hidden');
+      modalDesc.textContent = lvl.tip;
+      modalActions.innerHTML = '';
+
+      const startBtn = document.createElement('button');
+      startBtn.type = 'button';
+      startBtn.className = 'btn-press w-full py-3 rounded-xl font-extrabold text-sm bg-[var(--primary)] text-[var(--primary-foreground)]';
+      startBtn.textContent = 'Los geht’s! 🥄';
+      startBtn.addEventListener('click', () => {
+        ensureAudio();
+        hideModal();
+        startLoop();
+      });
+
+      const back = document.createElement('button');
+      back.type = 'button';
+      back.className = 'btn-press w-full py-2.5 rounded-xl font-semibold text-xs bg-[var(--background)] border border-[var(--border)]';
+      back.textContent = 'Zurück zur Auswahl';
+      back.addEventListener('click', returnToMenu);
+
+      modalActions.appendChild(startBtn);
+      modalActions.appendChild(back);
+      modalOverlay.classList.remove('hidden');
+    }
+
+    function showEndModal(won, reason) {
+      state.running = false;
+      state.paused = true;
+      playSound(won ? 'win' : 'lose');
+
+      const clean = Math.max(0, Math.round(state.cleanliness));
+      const mood = Math.max(0, Math.round(state.mood));
+      const lvl = state.level;
+
+      let stars = 0;
+      if (won) {
+        stars = 1;
+        if (clean >= 60 && mood >= 35) stars = 2;
+        if (clean >= 80 && mood >= 60) stars = 3;
+
+        if (!lvl.endless) {
+          saveData.stars[lvl.id] = Math.max(saveData.stars[lvl.id] || 0, stars);
+          if (lvl.id >= saveData.unlocked && lvl.id < 7) {
+            saveData.unlocked = lvl.id + 1;
+          }
+          writeSave(saveData);
+        }
+      } else if (lvl.endless) {
+        if (state.score > (saveData.endlessBest || 0)) {
+          saveData.endlessBest = state.score;
+          writeSave(saveData);
+        }
+      }
+
+      modalEmoji.textContent = won ? (stars === 3 ? '🎉' : '😋') : '😭';
+      if (lvl.endless) {
+        modalTitle.textContent = 'Endlos-Buffet beendet!';
+        modalStars.classList.add('hidden');
+        modalDesc.textContent = `Du hast ${state.wave} Gänge gemeistert! Rekord: ${saveData.endlessBest} Punkte.`;
+      } else if (won) {
+        modalTitle.textContent = 'Satt & Glücklich!';
+        modalStars.textContent = '⭐'.repeat(stars) + '☆'.repeat(3 - stars);
+        modalStars.classList.remove('hidden');
+        const verdicts = [
+          'Puh, satt geworden – aber die Küche braucht einen Hochdruckreiniger!',
+          'Stark gefüttert! Nur ein paar Spritzer am Lätzchen.',
+          'Meister-Eltern! Blitzsauber und rundum glücklich!'
+        ];
+        modalDesc.textContent = verdicts[stars - 1];
+      } else {
+        modalTitle.textContent = reason === 'time' ? 'Zeit abgelaufen!' : 'Wutanfall! 😭';
+        modalStars.classList.add('hidden');
+        modalDesc.textContent = reason === 'time'
+          ? 'Das Mittagessen dauert zu lange – das Kind will vom Stuhl!'
+          : 'Die Laune ist gekippt! Tipp: Nutze 🥤 Wasser und 🧸 Rassel rechtzeitig.';
+      }
+
+      statClean.textContent = `${clean}%`;
+      statMood.textContent = `${mood}%`;
+      statScore.textContent = `${state.score}`;
+      modalStats.classList.remove('hidden');
+
+      modalActions.innerHTML = '';
+
+      if (won && !lvl.endless && lvl.id < 6) {
+        const nextBtn = document.createElement('button');
+        nextBtn.type = 'button';
+        nextBtn.className = 'btn-press w-full py-3 rounded-xl font-extrabold text-sm bg-[var(--primary)] text-[var(--primary-foreground)]';
+        nextBtn.textContent = `Nächstes Level (${lvl.id + 1}) →`;
+        nextBtn.addEventListener('click', () => {
+          hideModal();
+          openLevel(LEVELS[lvl.id]); // 0-indexed, so LEVELS[lvl.id] is next level
+        });
+        modalActions.appendChild(nextBtn);
+      }
+
+      const retryBtn = document.createElement('button');
+      retryBtn.type = 'button';
+      retryBtn.className = `btn-press w-full py-2.5 rounded-xl font-bold text-sm ${(!won || lvl.id >= 6) ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'bg-[var(--background)] border border-[var(--border)]'}`;
+      retryBtn.textContent = 'Nochmal spielen 🔄';
+      retryBtn.addEventListener('click', () => {
+        hideModal();
+        resetLevelState();
+        buildFoodDock();
+        startLoop();
+      });
+      modalActions.appendChild(retryBtn);
+
+      const menuBtn = document.createElement('button');
+      menuBtn.type = 'button';
+      menuBtn.className = 'btn-press w-full py-2.5 rounded-xl font-semibold text-xs bg-[var(--background)] border border-[var(--border)]';
+      menuBtn.textContent = 'Level-Auswahl';
+      menuBtn.addEventListener('click', returnToMenu);
+      modalActions.appendChild(menuBtn);
+
+      modalOverlay.classList.remove('hidden');
+    }
+
+    function hideModal() {
+      modalOverlay.classList.add('hidden');
+    }
+
+    function returnToMenu() {
+      state.running = false;
+      state.paused = true;
+      if (rafId) cancelAnimationFrame(rafId);
+      hideModal();
+      gameScreen.classList.add('hidden');
+      gameScreen.classList.remove('flex');
+      menuScreen.classList.remove('hidden');
+      renderMenu();
+    }
+    backBtn.addEventListener('click', returnToMenu);
+
+    // ==================== CRAVING & PICKY LOGIC ====================
+    function pickNewCraving() {
+      const lvl = state.level;
+      const pool = lvl.foods.filter(f => f !== state.igittFood);
+      if (pool.length === 0) return;
+      state.craving = pool[Math.floor(Math.random() * pool.length)];
+      state.cravingTimer = 10 + Math.random() * 5;
+      syncFoodDockHighlights();
+    }
+
+    function pickNewIgitt() {
+      const lvl = state.level;
+      if (!lvl.picky) return;
+      // Don't make brei igitt if it's the only food
+      const blwPool = lvl.foods.filter(f => f !== 'brei');
+      const pool = blwPool.length > 0 ? blwPool : lvl.foods;
+      const next = pool[Math.floor(Math.random() * pool.length)];
+      state.igittFood = next;
+      state.igittTimer = 16;
+      if (state.craving === next) pickNewCraving();
+      syncFoodDockHighlights();
+      showToast(`😖 IGITT-Phase: Kein ${FOODS[next].emoji} ${FOODS[next].name}!`, '#dc2626');
+      playSound('whine');
+    }
+
+    // ==================== FEEDING & BLW ACTIONS ====================
+    function placeBLWOnTray(foodId) {
+      if (state.trayItems.length >= 3) {
+        showToast('Tablett ist voll!', '#d97706');
+        return;
+      }
+      // Find free slot 0, 1, 2
+      const used = new Set(state.trayItems.map(i => i.slot));
+      let slot = 0;
+      for (let s = 0; s < 3; s++) {
+        if (!used.has(s)) { slot = s; break; }
+      }
+      const L = getLayout();
+      const x = L.trayLeft + L.trayW * (0.2 + slot * 0.3);
+      const y = L.trayTop + 14;
+      state.trayItems.push({
+        id: nextEntityId++,
+        foodId,
+        x,
+        y,
+        slot,
+        wobble: 0,
+        beingReached: false,
+        scale: 0.2
+      });
+      playSound('scoop');
+    }
+
+    function triggerFeedSuccess(foodId, sourceX, sourceY) {
+      const f = FOODS[foodId];
+      const isIgitt = state.igittFood === foodId;
+      const isCraved = state.craving === foodId;
+
+      if (isIgitt) {
+        // Rejected!
+        state.mood = Math.max(0, state.mood - 18);
+        state.cleanliness = Math.max(0, state.cleanliness - 10);
+        state.combo = 0;
+        state.toddler.mode = 'yuck';
+        state.toddler.timer = 1.6;
+        addFaceSmudge(f.color);
+        addScreenSplatter(f.color);
+        spawnPopup(sourceX, sourceY - 20, 'BÄH! IGITT! 😖', '#ef4444');
+        playSound('splat');
+        return;
+      }
+
+      let gain = f.fullness;
+      let moodGain = f.mood;
+      let pts = 100;
+
+      if (state.level.cravings) {
+        if (isCraved) {
+          gain *= 1.35;
+          moodGain += 8;
+          pts += 80;
+          state.combo++;
+          spawnPopup(sourceX, sourceY - 28, `LECKER! +${pts}`, '#16a34a');
+          pickNewCraving();
+        } else {
+          gain *= 0.72;
+          pts += 40;
+          spawnPopup(sourceX, sourceY - 24, `Mmmh +${pts}`, '#22c55e');
+        }
+      } else {
+        state.combo++;
+        spawnPopup(sourceX, sourceY - 24, `Mmmh! +${pts}`, '#16a34a');
+      }
+
+      if (state.combo >= 3) {
+        pts += 40;
+        spawnPopup(sourceX, sourceY - 48, `🔥 ${state.combo}x Kombo!`, '#f59e0b');
+      }
+
+      state.fullness = Math.min(100, state.fullness + gain);
+      state.mood = Math.min(100, state.mood + moodGain);
+      state.score += pts;
+
+      state.toddler.mode = 'chewing';
+      state.toddler.timer = 1.25;
+      state.toddler.chewPhase = 0;
+      spawnParticles(sourceX, sourceY, f.color, 10);
+      playSound('chomp');
+
+      // Check win / endless next wave
+      if (state.fullness >= 100) {
+        if (state.level.endless) {
+          state.wave++;
+          state.fullness = 0;
+          state.mood = Math.min(100, state.mood + 25);
+          state.score += 350;
+          playSound('win');
+          showToast(`🏆 Gang ${state.wave}! Jetzt wird's schneller!`, '#16a34a');
+        } else {
+          showEndModal(true);
+        }
+      }
+    }
+
+    function addFaceSmudge(color) {
+      if (state.toddler.faceSmudges.length < 14) {
+        state.toddler.faceSmudges.push({
+          rx: (Math.random() - 0.5) * 1.1,
+          ry: 0.1 + (Math.random() - 0.5) * 0.75,
+          r: 0.08 + Math.random() * 0.11,
+          color
+        });
+      }
+      if (state.toddler.bibStains.length < 10) {
+        state.toddler.bibStains.push({
+          rx: (Math.random() - 0.5) * 1.0,
+          ry: (Math.random() - 0.5) * 0.6,
+          r: 0.1 + Math.random() * 0.12,
+          color
+        });
+      }
+    }
+
+    function addScreenSplatter(color) {
+      if (state.splatters.length >= 6) return;
+      const x = cw * (0.16 + Math.random() * 0.68);
+      const y = ch * (0.14 + Math.random() * 0.56);
+      const r = 24 + Math.random() * 18;
+      const blobs = [];
+      for (let i = 0; i < 7; i++) {
+        const ang = (i / 7) * Math.PI * 2 + Math.random() * 0.5;
+        const dist = r * (0.65 + Math.random() * 0.65);
+        blobs.push({
+          dx: Math.cos(ang) * dist,
+          dy: Math.sin(ang) * dist,
+          r: r * (0.22 + Math.random() * 0.25)
+        });
+      }
+      state.splatters.push({ id: nextEntityId++, x, y, r, color, alpha: 0.92, blobs });
+    }
+
+    function spawnPopup(x, y, text, color) {
+      state.popups.push({ x, y, vy: -42, text, color, life: 1.05, maxLife: 1.05 });
+    }
+
+    function spawnParticles(x, y, color, count) {
+      for (let i = 0; i < count; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 40 + Math.random() * 110;
+        state.particles.push({
+          x, y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 30,
+          r: 3 + Math.random() * 4,
+          color,
+          life: 0.5 + Math.random() * 0.35
+        });
+      }
+    }
+
+    // ==================== PARENT TRICKS ====================
+    function useTrick(type) {
+      if (!state.running || state.paused) return;
+      if (state.cooldowns[type] > 0) return;
+      ensureAudio();
+
+      state.cooldowns[type] = state.maxCooldowns[type];
+      const L = getLayout();
+
+      if (type === 'airplane') {
+        state.spoon.airplaneActiveTimer = 3.2;
+        state.toddler.mode = 'mouth_open';
+        state.toddler.timer = 3.2;
+        state.toddler.headAngle = 0;
+        playSound('airplane');
+        showToast('✈️ Brrrr! Flugzeug im Anflug!', '#0284c7');
+        spawnPopup(L.cx, L.headY - L.headR - 8, 'Aaaah! ✈️', '#0284c7');
+      } else if (type === 'water') {
+        state.mood = Math.min(100, state.mood + 24);
+        state.waterAnim = 1.0;
+        if (state.toddler.mode === 'yuck' || state.toddler.mode === 'head_turned') {
+          state.toddler.mode = 'mouth_open';
+          state.toddler.timer = 2.2;
+        }
+        playSound('sip');
+        spawnPopup(L.cx, L.headY - 10, '🥤 +24% Laune!', '#0ea5e9');
+      } else if (type === 'rattle') {
+        state.rattleAnim = 4.0;
+        state.toddler.mode = 'distracted';
+        state.toddler.timer = 4.0;
+        state.toddler.headAngle = 0;
+        state.mood = Math.min(100, state.mood + 10);
+        playSound('rattle');
+        setTimeout(() => playSound('giggle'), 180);
+        showToast('🧸 Abgelenkt! Kein Schlagen & Werfen!', '#7c3aed');
+      } else if (type === 'wipe') {
+        const hadMess = state.splatters.length > 0 || state.toddler.faceSmudges.length > 0;
+        state.splatters = [];
+        state.toddler.faceSmudges = [];
+        if (hadMess) {
+          state.cleanliness = Math.min(100, state.cleanliness + 14);
+          spawnPopup(L.cx, L.headY, '✨ Blitzblank!', '#10b981');
+        } else {
+          spawnPopup(L.cx, L.headY, '✨ Alles sauber!', '#10b981');
+        }
+        playSound('wipe');
+      }
+    }
+
+    Object.entries(trickBtns).forEach(([key, btn]) => {
+      btn.addEventListener('click', () => useTrick(key));
+    });
+
+    // ==================== POINTER / TOUCH CONTROLS ====================
+    function getCanvasPos(e) {
+      const rect = canvas.getBoundingClientRect();
+      return {
+        x: e.clientX - rect.left,
+        y: e.clientY - rect.top
+      };
+    }
+
+    function startSpoonFromEvent(e) {
+      const pos = getCanvasPos(e);
+      const isTouch = e.pointerType === 'touch';
+      state.spoon.active = true;
+      state.spoon.loaded = true;
+      state.spoon.isTouch = isTouch;
+      state.spoon.x = pos.x;
+      state.spoon.y = pos.y - (isTouch ? 44 : 0);
+      state.spoon.trail = [{ x: state.spoon.x, y: state.spoon.y }];
+      state.spoon.airplaneCharge = 0;
+      playSound('scoop');
+    }
+
+    // Handle pointerdown on canvas: catch falling BLW OR wipe splatters OR resume spoon
+    canvas.addEventListener('pointerdown', (e) => {
+      if (!state.running || state.paused) return;
+      e.preventDefault();
+      ensureAudio();
+      const pos = getCanvasPos(e);
+
+      // 1. Check catching a falling BLW item (generous mobile hitbox!)
+      for (let i = state.fallingItems.length - 1; i >= 0; i--) {
+        const it = state.fallingItems[i];
+        const dist = Math.hypot(pos.x - it.x, pos.y - it.y);
+        if (dist <= it.radius + 34) {
+          state.fallingItems.splice(i, 1);
+          state.score += 65;
+          state.mood = Math.min(100, state.mood + 3);
+          spawnPopup(it.x, it.y - 10, 'GERETTET! +65 🙌', '#10b981');
+          spawnParticles(it.x, it.y, FOODS[it.foodId].color, 8);
+          playSound('catch');
+          // Put it back on tray if space
+          if (state.trayItems.length < 3) {
+            placeBLWOnTray(it.foodId);
+          }
+          return;
+        }
+      }
+
+      // 2. Check tapping/wiping a splatter directly
+      for (let i = state.splatters.length - 1; i >= 0; i--) {
+        const sp = state.splatters[i];
+        if (Math.hypot(pos.x - sp.x, pos.y - sp.y) <= sp.r + 22) {
+          sp.alpha -= 0.5;
+          playSound('wipe');
+          if (sp.alpha <= 0.15) {
+            state.splatters.splice(i, 1);
+            state.cleanliness = Math.min(100, state.cleanliness + 4);
+            spawnPopup(sp.x, sp.y, '✨ Weg!', '#10b981');
+          }
+          return;
+        }
+      }
+    });
+
+    // Global pointermove so dragging from bottom Brei button onto canvas works seamlessly!
+    window.addEventListener('pointermove', (e) => {
+      if (!state.running || state.paused) return;
+      const pos = getCanvasPos(e);
+
+      // Swipe-wipe splatters if finger drags over them without spoon
+      if (!state.spoon.active && e.buttons > 0) {
+        for (let i = state.splatters.length - 1; i >= 0; i--) {
+          const sp = state.splatters[i];
+          if (Math.hypot(pos.x - sp.x, pos.y - sp.y) <= sp.r + 18) {
+            sp.alpha -= 0.16;
+            if (sp.alpha <= 0.15) {
+              state.splatters.splice(i, 1);
+              state.cleanliness = Math.min(100, state.cleanliness + 4);
+              playSound('wipe');
+            }
+          }
+        }
+        return;
+      }
+
+      if (!state.spoon.active) return;
+      const isTouch = e.pointerType === 'touch';
+      const nx = pos.x;
+      const ny = pos.y - (isTouch ? 44 : 0);
+      const dx = nx - state.spoon.x;
+      const dy = ny - state.spoon.y;
+      const dist = Math.hypot(dx, dy);
+
+      state.spoon.vx = dx;
+      state.spoon.vy = dy;
+      state.spoon.x = nx;
+      state.spoon.y = ny;
+
+      // Record trail for airplane swoosh detection
+      state.spoon.trail.push({ x: nx, y: ny });
+      if (state.spoon.trail.length > 16) state.spoon.trail.shift();
+
+      // Detect playful airplane swoop (curvy/fast motion above tray)
+      const L = getLayout();
+      if (state.spoon.loaded && ny < L.trayTop && dist > 6) {
+        state.spoon.airplaneCharge = Math.min(100, state.spoon.airplaneCharge + dist * 0.28);
+        if (state.spoon.airplaneCharge >= 100 && state.toddler.mode === 'head_turned') {
+          state.spoon.airplaneCharge = 0;
+          state.spoon.airplaneActiveTimer = 2.6;
+          state.toddler.mode = 'mouth_open';
+          state.toddler.timer = 2.6;
+          state.toddler.headAngle = 0;
+          playSound('airplane');
+          spawnPopup(L.cx, L.headY - L.headR, '✈️ Flugzeug klappt!', '#0284c7');
+        }
+      }
+    }, { passive: true });
+
+    window.addEventListener('pointerup', () => {
+      if (state.spoon.active) {
+        state.spoon.active = false;
+        state.spoon.loaded = false;
+        state.spoon.trail = [];
+        state.spoon.airplaneCharge = 0;
+      }
+    });
+    window.addEventListener('pointercancel', () => {
+      state.spoon.active = false;
+      state.spoon.loaded = false;
+    });
+
+    // ==================== MAIN GAME LOOP ====================
+    function startLoop() {
+      state.running = true;
+      state.paused = false;
+      lastTime = performance.now();
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(loop);
+    }
+
+    function loop(now) {
+      if (!state.running) return;
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+      if (!state.paused) {
+        update(dt);
+      }
+      render();
+      rafId = requestAnimationFrame(loop);
+    }
+
+    function update(dt) {
+      const lvl = state.level;
+      const speedMult = lvl.endless ? (1 + (state.wave - 1) * 0.14) : 1;
+      const L = getLayout();
+
+      // 1. Timer & Mood Drain
+      if (!lvl.endless) {
+        state.timeLeft -= dt;
+        if (state.timeLeft <= 0) {
+          state.timeLeft = 0;
+          updateHUD();
+          showEndModal(false, 'time');
+          return;
+        }
+      }
+
+      const extraDrain = state.splatters.length * 0.22;
+      state.mood -= (lvl.moodDrain * speedMult + extraDrain) * dt;
+      if (state.mood <= 0) {
+        state.mood = 0;
+        updateHUD();
+        showEndModal(false, 'mood');
+        return;
+      }
+
+      // 2. Cooldowns & Animations
+      Object.keys(state.cooldowns).forEach(k => {
+        if (state.cooldowns[k] > 0) state.cooldowns[k] = Math.max(0, state.cooldowns[k] - dt);
+      });
+      if (state.rattleAnim > 0) state.rattleAnim = Math.max(0, state.rattleAnim - dt);
+      if (state.waterAnim > 0) state.waterAnim = Math.max(0, state.waterAnim - dt);
+      if (state.spoon.airplaneActiveTimer > 0) state.spoon.airplaneActiveTimer = Math.max(0, state.spoon.airplaneActiveTimer - dt);
+      if (state.spoon.slappedCooldown > 0) state.spoon.slappedCooldown = Math.max(0, state.spoon.slappedCooldown - dt);
+
+      // 3. Craving & Picky Timers
+      if (lvl.cravings) {
+        state.cravingTimer -= dt;
+        if (state.cravingTimer <= 0) pickNewCraving();
+      }
+      if (lvl.picky) {
+        state.igittTimer -= dt;
+        if (state.igittTimer <= 0) pickNewIgitt();
+      }
+
+      // 4. Boss Periodic Splatter
+      if (lvl.bossSplatter) {
+        state.bossSplatterTimer -= dt * speedMult;
+        if (state.bossSplatterTimer <= 0) {
+          state.bossSplatterTimer = 10 + Math.random() * 5;
+          if (state.toddler.mode !== 'distracted') {
+            addScreenSplatter(lvl.breiColor);
+            addFaceSmudge(lvl.breiColor);
+            state.cleanliness = Math.max(0, state.cleanliness - 6);
+            playSound('splat');
+            showToast('💥 Platsch! Brei-Spritzer wegwischen!', '#dc2626');
+          }
+        }
+      }
+
+      // 5. Toddler State Machine
+      const T = state.toddler;
+      T.blinkTimer -= dt;
+      if (T.blinkTimer <= 0) {
+        T.blinking = !T.blinking;
+        T.blinkTimer = T.blinking ? 0.13 : (2.0 + Math.random() * 2.5);
+      }
+
+      T.timer -= dt * speedMult;
+      if (T.mode === 'chewing') {
+        T.chewPhase += dt * 12;
+        T.mouthOpenness += (0.15 - T.mouthOpenness) * Math.min(1, dt * 10);
+        T.headAngle += (0 - T.headAngle) * Math.min(1, dt * 8);
+      } else if (T.mode === 'mouth_open' || T.mode === 'distracted') {
+        T.mouthOpenness += (1 - T.mouthOpenness) * Math.min(1, dt * 9);
+        T.headAngle += (0 - T.headAngle) * Math.min(1, dt * 8);
+      } else if (T.mode === 'head_turned') {
+        T.mouthOpenness += (0 - T.mouthOpenness) * Math.min(1, dt * 10);
+        const targetAng = T.slapSide * 0.72;
+        T.headAngle += (targetAng - T.headAngle) * Math.min(1, dt * 6);
+      } else if (T.mode === 'slap_windup') {
+        T.mouthOpenness += (0.1 - T.mouthOpenness) * Math.min(1, dt * 8);
+      } else if (T.mode === 'slapping') {
+        // Check if spoon gets hit!
+        if (state.spoon.active && state.spoon.loaded && state.spoon.slappedCooldown <= 0) {
+          const dist = Math.hypot(state.spoon.x - L.mouthX, state.spoon.y - L.mouthY);
+          if (dist < L.headR * 1.15) {
+            state.spoon.loaded = false;
+            state.spoon.active = false;
+            state.spoon.slappedCooldown = 1.0;
+            state.cleanliness = Math.max(0, state.cleanliness - 12);
+            state.mood = Math.max(0, state.mood - 6);
+            state.combo = 0;
+            addFaceSmudge(lvl.breiColor);
+            addScreenSplatter(lvl.breiColor);
+            playSound('splat');
+            spawnPopup(L.mouthX, L.mouthY - 25, 'PATSCH! 💥', '#ef4444');
+          }
+        }
+      } else {
+        T.mouthOpenness += (0.35 - T.mouthOpenness) * Math.min(1, dt * 8);
+        T.headAngle += (0 - T.headAngle) * Math.min(1, dt * 8);
+      }
+
+      if (T.timer <= 0) {
+        if (T.mode === 'slap_windup') {
+          T.mode = 'slapping';
+          T.timer = 0.35;
+        } else {
+          // Pick next state
+          const r = Math.random();
+          if (r < lvl.headTurnChance) {
+            T.mode = 'head_turned';
+            T.slapSide = Math.random() < 0.5 ? -1 : 1;
+            T.timer = 2.2 + Math.random() * 1.5;
+          } else {
+            T.mode = 'mouth_open';
+            T.timer = 2.5 + Math.random() * 1.8;
+          }
+        }
+      }
+
+      // 6. Spoon -> Mouth Feeding Collision
+      if (state.spoon.active && state.spoon.loaded) {
+        const distToMouth = Math.hypot(state.spoon.x - L.mouthX, state.spoon.y - L.mouthY);
+
+        // Trigger slap windup if spoon approaches in levels with slaps
+        if (lvl.slapChance > 0 && distToMouth < L.headR * 1.45 && T.mode === 'mouth_open' && state.spoon.airplaneActiveTimer <= 0) {
+          if (Math.random() < lvl.slapChance * dt * 2.4) {
+            T.mode = 'slap_windup';
+            T.slapSide = state.spoon.x < L.cx ? -1 : 1;
+            T.timer = 0.62; // Fair telegraph window!
+          }
+        }
+
+        if (distToMouth < L.headR * 0.48) {
+          if (T.mode === 'mouth_open' || T.mode === 'distracted' || T.mode === 'curious') {
+            state.spoon.loaded = false;
+            state.spoon.active = false;
+            triggerFeedSuccess('brei', L.mouthX, L.mouthY);
+          } else if (T.mode === 'head_turned') {
+            // Bumped cheek!
+            state.spoon.loaded = false;
+            state.spoon.active = false;
+            state.cleanliness = Math.max(0, state.cleanliness - 7);
+            state.mood = Math.max(0, state.mood - 5);
+            addFaceSmudge(lvl.breiColor);
+            playSound('splat');
+            spawnPopup(L.mouthX, L.mouthY - 20, 'Kopf weggedreht! 🙈', '#f59e0b');
+          }
+        }
+      }
+
+      // 7. BLW Tray Items (Toddler reaches -> eats OR throws!)
+      state.trayItems.forEach(item => {
+        item.scale = Math.min(1, item.scale + dt * 5);
+      });
+
+      if (!T.reachingItem && state.trayItems.length > 0 && T.mode !== 'chewing' && T.mode !== 'slap_windup' && T.mode !== 'slapping') {
+        // Pick an item on the tray
+        const chosen = state.trayItems[0];
+        T.reachingItem = chosen;
+        T.reachProgress = 0;
+        // Decide if toddler throws it (Gravity Test!)
+        const isIgitt = state.igittFood === chosen.foodId;
+        const canThrow = T.mode !== 'distracted' && (isIgitt || Math.random() < lvl.throwChance);
+        T.willThrow = canThrow;
+      }
+
+      if (T.reachingItem) {
+        // Verify item still exists
+        const idx = state.trayItems.indexOf(T.reachingItem);
+        if (idx === -1) {
+          T.reachingItem = null;
+        } else {
+          T.reachProgress += dt * (0.95 * speedMult);
+          if (T.willThrow && T.reachProgress > 0.55) {
+            T.reachingItem.wobble = Math.sin(T.reachProgress * 40) * 6;
+          }
+          if (T.reachProgress >= 1) {
+            const item = T.reachingItem;
+            state.trayItems.splice(idx, 1);
+            T.reachingItem = null;
+            T.reachProgress = 0;
+
+            if (T.willThrow) {
+              // Launch BLW piece off the tray!
+              const throwDir = (Math.random() < 0.5 ? -1 : 1);
+              state.fallingItems.push({
+                id: nextEntityId++,
+                foodId: item.foodId,
+                x: item.x,
+                y: item.y,
+                vx: throwDir * (42 + Math.random() * 55),
+                vy: -135 - Math.random() * 45,
+                rot: 0,
+                vrot: throwDir * 4.5,
+                radius: 22
+              });
+              playSound('throw');
+              spawnPopup(item.x, item.y - 24, 'SCHWERKRAFT! 😈', '#f97316');
+            } else {
+              // Happily eats BLW!
+              triggerFeedSuccess(item.foodId, L.mouthX, L.mouthY);
+            }
+          }
+        }
+      }
+
+      // 8. Falling BLW Physics + Dog
+      if (lvl.dog) {
+        const D = state.dog;
+        D.x += D.dir * D.speed * speedMult * dt;
+        if (D.x < 46) { D.x = 46; D.dir = 1; }
+        if (D.x > cw - 46) { D.x = cw - 46; D.dir = -1; }
+        if (D.jumpY > 0) D.jumpY = Math.max(0, D.jumpY - dt * 110);
+        if (D.barkTimer > 0) D.barkTimer = Math.max(0, D.barkTimer - dt);
+      }
+
+      for (let i = state.fallingItems.length - 1; i >= 0; i--) {
+        const it = state.fallingItems[i];
+        it.vy += 265 * dt; // Gentle, fair mobile gravity!
+        it.x += it.vx * dt;
+        it.y += it.vy * dt;
+        it.rot += it.vrot * dt;
+
+        // Bounce off side walls so it stays catchable on narrow phone screens
+        if (it.x < 26) { it.x = 26; it.vx = Math.abs(it.vx) * 0.7; }
+        if (it.x > cw - 26) { it.x = cw - 26; it.vx = -Math.abs(it.vx) * 0.7; }
+
+        // Check Dog snatch
+        if (lvl.dog && it.y > L.floorY - 46 && Math.abs(it.x - state.dog.x) < 48) {
+          state.fallingItems.splice(i, 1);
+          state.dog.jumpY = 26;
+          state.dog.barkTimer = 0.8;
+          state.cleanliness = Math.max(0, state.cleanliness - 9);
+          state.mood = Math.max(0, state.mood - 6);
+          state.combo = 0;
+          playSound('bark');
+          spawnPopup(state.dog.x, L.floorY - 56, 'WUFF! Bello schnappt! 🐶', '#ef4444');
+          continue;
+        }
+
+        // Hit floor
+        if (it.y >= L.floorY) {
+          state.fallingItems.splice(i, 1);
+          state.cleanliness = Math.max(0, state.cleanliness - 8);
+          state.combo = 0;
+          playSound('splat');
+          spawnParticles(it.x, L.floorY, FOODS[it.foodId].color, 7);
+          spawnPopup(it.x, L.floorY - 22, 'Platsch! 🧹', '#f59e0b');
+        }
+      }
+
+      // 9. Popups & Particles
+      for (let i = state.popups.length - 1; i >= 0; i--) {
+        const p = state.popups[i];
+        p.y += p.vy * dt;
+        p.life -= dt;
+        if (p.life <= 0) state.popups.splice(i, 1);
+      }
+      for (let i = state.particles.length - 1; i >= 0; i--) {
+        const pt = state.particles[i];
+        pt.vy += 280 * dt;
+        pt.x += pt.vx * dt;
+        pt.y += pt.vy * dt;
+        pt.life -= dt;
+        if (pt.life <= 0) state.particles.splice(i, 1);
+      }
+
+      updateHUD();
+    }
+
+    // ==================== HUD SYNC ====================
+    function updateHUD() {
+      const lvl = state.level;
+      hudLevelTitle.textContent = lvl.endless
+        ? `∞ Gang ${state.wave} • ${state.score} Pkt`
+        : `Lv ${lvl.id}: ${lvl.name}`;
+      hudSubInfo.textContent = `Sauberkeit: ${Math.max(0, Math.round(state.cleanliness))}% • ${state.score} Pkt`;
+      hudTimer.textContent = lvl.endless ? `🏆 ${state.score}` : `⏱ ${Math.ceil(state.timeLeft)}s`;
+
+      const fPct = Math.min(100, Math.round(state.fullness));
+      hudFullnessPct.textContent = `${fPct}%`;
+      hudFullnessBar.style.width = `${fPct}%`;
+
+      const mPct = Math.max(0, Math.round(state.mood));
+      hudMoodPct.textContent = `${mPct}%`;
+      hudMoodBar.style.width = `${mPct}%`;
+
+      if (mPct > 55) {
+        hudMoodBar.style.background = '#22c55e';
+        hudMoodLabel.textContent = '😊 Laune';
+        hudMoodWrap.classList.remove('mood-low');
+      } else if (mPct > 28) {
+        hudMoodBar.style.background = '#f59e0b';
+        hudMoodLabel.textContent = '😐 Laune';
+        hudMoodWrap.classList.remove('mood-low');
+      } else {
+        hudMoodBar.style.background = '#ef4444';
+        hudMoodLabel.textContent = '😠 Laune!';
+        hudMoodWrap.classList.add('mood-low');
+      }
+
+      // Trick cooldown overlays
+      Object.entries(trickBtns).forEach(([k, btn]) => {
+        const cd = state.cooldowns[k];
+        const ov = btn.querySelector('.cd-overlay');
+        if (cd > 0) {
+          ov.classList.remove('hidden');
+          ov.textContent = `${Math.ceil(cd)}s`;
+          btn.disabled = true;
+        } else {
+          ov.classList.add('hidden');
+          btn.disabled = false;
+        }
+      });
+    }
+
+    // ==================== CANVAS RENDERER ====================
+    function render() {
+      const light = isLightTheme();
+      const L = getLayout();
+      const T = state.toddler;
+      const lvl = state.level;
+
+      // 1. Cozy Kitchen Background
+      const grad = ctx.createLinearGradient(0, 0, 0, ch);
+      if (light) {
+        grad.addColorStop(0, '#fef3c7');
+        grad.addColorStop(0.7, '#fffbeb');
+        grad.addColorStop(1, '#fde68a');
+      } else {
+        grad.addColorStop(0, '#1e293b');
+        grad.addColorStop(0.7, '#273449');
+        grad.addColorStop(1, '#1e2533');
+      }
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, cw, ch);
+
+      // Subtle kitchen wall tiles / wainscot
+      ctx.fillStyle = light ? 'rgba(255,255,255,0.45)' : 'rgba(255,255,255,0.04)';
+      ctx.fillRect(0, L.trayTop + 10, cw, ch - L.trayTop);
+
+      // Floor strip
+      ctx.fillStyle = light ? '#e7d3b0' : '#171f2c';
+      ctx.fillRect(0, L.floorY - 6, cw, ch - L.floorY + 6);
+
+      // Decorative bunting at top
+      const flags = ['#f87171', '#fbbf24', '#34d399', '#60a5fa', '#a78bfa'];
+      for (let i = 0; i < 8; i++) {
+        const fx = (i / 8) * cw;
+        const fw = cw / 8;
+        ctx.fillStyle = flags[i % flags.length];
+        ctx.globalAlpha = light ? 0.55 : 0.35;
+        ctx.beginPath();
+        ctx.moveTo(fx, 0);
+        ctx.lineTo(fx + fw, 0);
+        ctx.lineTo(fx + fw * 0.5, 18);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      // 2. Highchair Backrest
+      const chairW = L.headR * 2.35;
+      const chairX = L.cx - chairW / 2;
+      const chairY = L.headY - L.headR * 0.85;
+      ctx.fillStyle = light ? '#93c5fd' : '#3b5278';
+      roundRect(ctx, chairX, chairY, chairW, L.trayTop - chairY + 18, 28);
+      ctx.fill();
+      ctx.strokeStyle = light ? '#60a5fa' : '#4f6d9e';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      // 3. Toddler Body & Bib
+      const bodyW = L.headR * 1.75;
+      const bodyY = L.headY + L.headR * 0.72;
+      ctx.fillStyle = '#fb7185'; // cute shirt
+      roundRect(ctx, L.cx - bodyW / 2, bodyY, bodyW, L.trayTop - bodyY + 12, 24);
+      ctx.fill();
+
+      // White Bib
+      const bibW = L.headR * 1.25;
+      const bibH = Math.max(36, L.trayTop - bodyY - 2);
+      ctx.fillStyle = '#fff7ed';
+      ctx.beginPath();
+      ctx.ellipse(L.cx, bodyY + bibH * 0.52, bibW * 0.5, bibH * 0.55, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#fdba74';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Bib stains
+      T.bibStains.forEach(s => {
+        ctx.fillStyle = s.color;
+        ctx.globalAlpha = 0.72;
+        ctx.beginPath();
+        ctx.arc(L.cx + s.rx * bibW * 0.35, bodyY + bibH * 0.5 + s.ry * bibH * 0.35, s.r * L.headR * 0.42, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+
+      // 4. Toddler Head
+      const headOffsetX = T.headAngle * L.headR * 0.25;
+      const bounceY = T.mode === 'chewing' ? Math.sin(T.chewPhase) * 3 : (T.mode === 'distracted' ? Math.sin(performance.now() * 0.012) * 3 : 0);
+      const hx = L.cx + headOffsetX;
+      const hy = L.headY + bounceY;
+
+      // Ears
+      ctx.fillStyle = '#fcd5b5';
+      ctx.beginPath();
+      ctx.arc(hx - L.headR * 0.96, hy + 4, L.headR * 0.22, 0, Math.PI * 2);
+      ctx.arc(hx + L.headR * 0.96, hy + 4, L.headR * 0.22, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Main Head Circle
+      ctx.fillStyle = '#fde2c4';
+      ctx.beginPath();
+      ctx.arc(hx, hy, L.headR, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#e5b894';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      // Cute Hair Tuft
+      ctx.fillStyle = '#78350f';
+      ctx.beginPath();
+      ctx.arc(hx - L.headR * 0.15, hy - L.headR * 0.95, L.headR * 0.26, 0, Math.PI * 2);
+      ctx.arc(hx + L.headR * 0.18, hy - L.headR * 0.92, L.headR * 0.22, 0, Math.PI * 2);
+      ctx.arc(hx, hy - L.headR * 1.04, L.headR * 0.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Rosy Cheeks
+      const faceShift = T.headAngle * L.headR * 0.42;
+      ctx.fillStyle = T.mode === 'yuck' ? 'rgba(239,68,68,0.35)' : 'rgba(251,113,133,0.32)';
+      ctx.beginPath();
+      ctx.ellipse(hx + faceShift - L.headR * 0.46, hy + L.headR * 0.16, L.headR * 0.19, L.headR * 0.12, 0, 0, Math.PI * 2);
+      ctx.ellipse(hx + faceShift + L.headR * 0.46, hy + L.headR * 0.16, L.headR * 0.19, L.headR * 0.12, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Eyes (track spoon or rattle!)
+      const eyeY = hy - L.headR * 0.12;
+      const eyeSep = L.headR * 0.34;
+      const targetX = state.spoon.active ? state.spoon.x : (T.reachingItem ? T.reachingItem.x : L.cx);
+      const targetY = state.spoon.active ? state.spoon.y : (T.reachingItem ? T.reachingItem.y : L.trayTop);
+      const lookAng = Math.atan2(targetY - eyeY, targetX - (hx + faceShift));
+      const pupilDx = Math.cos(lookAng) * 3.5;
+      const pupilDy = Math.sin(lookAng) * 3.5;
+
+      [-1, 1].forEach(side => {
+        const ex = hx + faceShift + side * eyeSep;
+        if (T.blinking || T.mode === 'chewing' || T.mode === 'yuck') {
+          ctx.strokeStyle = '#334155';
+          ctx.lineWidth = 3;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          if (T.mode === 'yuck') {
+            ctx.moveTo(ex - 7, eyeY - 4);
+            ctx.lineTo(ex + 5, eyeY);
+            ctx.lineTo(ex - 7, eyeY + 4);
+          } else {
+            ctx.arc(ex, eyeY + 2, 7, Math.PI * 1.15, Math.PI * 1.85);
+          }
+          ctx.stroke();
+        } else {
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(ex, eyeY, L.headR * 0.17, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#1e293b';
+          ctx.beginPath();
+          ctx.arc(ex + pupilDx, eyeY + pupilDy, L.headR * 0.1, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(ex + pupilDx + 2.5, eyeY + pupilDy - 2.5, 2.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Eyebrows (expressive!)
+        ctx.strokeStyle = '#78350f';
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        if (T.mode === 'slap_windup' || T.mode === 'slapping' || (T.reachingItem && T.willThrow)) {
+          // Mischievous / angry brows
+          ctx.moveTo(ex - side * 9, eyeY - L.headR * 0.25);
+          ctx.lineTo(ex + side * 8, eyeY - L.headR * 0.34);
+        } else if (T.mode === 'head_turned') {
+          ctx.moveTo(ex - 8, eyeY - L.headR * 0.28);
+          ctx.lineTo(ex + 8, eyeY - L.headR * 0.28);
+        } else {
+          ctx.arc(ex, eyeY - L.headR * 0.22, 8, Math.PI * 1.2, Math.PI * 1.8);
+        }
+        ctx.stroke();
+      });
+
+      // Mouth + Target Ring when open & spoon active
+      const mx = hx + faceShift;
+      const my = hy + L.headR * 0.34;
+
+      if (state.spoon.active && state.spoon.loaded && (T.mode === 'mouth_open' || T.mode === 'distracted')) {
+        ctx.strokeStyle = 'rgba(34, 197, 94, 0.75)';
+        ctx.lineWidth = 3;
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        ctx.arc(mx, my, L.headR * 0.36 + Math.sin(performance.now() * 0.01) * 3, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      if (T.mouthOpenness > 0.25) {
+        const mw = L.headR * (0.22 + T.mouthOpenness * 0.12);
+        const mh = L.headR * (0.08 + T.mouthOpenness * 0.22);
+        ctx.fillStyle = '#991b1b';
+        ctx.beginPath();
+        ctx.ellipse(mx, my, mw, mh, 0, 0, Math.PI * 2);
+        ctx.fill();
+        // Little tongue
+        ctx.fillStyle = '#f87171';
+        ctx.beginPath();
+        ctx.ellipse(mx, my + mh * 0.45, mw * 0.55, mh * 0.35, 0, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        // Sealed / chewing / pouting mouth
+        ctx.strokeStyle = '#7c2d12';
+        ctx.lineWidth = 3.2;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        if (T.mode === 'yuck') {
+          ctx.arc(mx, my + 8, 10, Math.PI * 1.15, Math.PI * 1.85);
+        } else if (T.mode === 'chewing') {
+          const cwM = 9 + Math.sin(T.chewPhase) * 3;
+          ctx.arc(mx, my - 2, cwM, 0.15 * Math.PI, 0.85 * Math.PI);
+        } else {
+          ctx.moveTo(mx - 11, my);
+          ctx.lineTo(mx + 11, my);
+        }
+        ctx.stroke();
+      }
+
+      // Face Smudges (Puree mess!)
+      T.faceSmudges.forEach(s => {
+        ctx.fillStyle = s.color;
+        ctx.globalAlpha = 0.78;
+        ctx.beginPath();
+        ctx.arc(hx + faceShift + s.rx * L.headR * 0.65, hy + s.ry * L.headR * 0.65, s.r * L.headR, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+
+      // 5. Thought Bubble (Craving or Airplane hint)
+      if (lvl.cravings && state.craving && T.mode !== 'distracted') {
+        const bx = Math.min(cw - 44, L.cx + L.headR + 34);
+        const by = Math.max(46, L.headY - L.headR * 0.72);
+        ctx.fillStyle = '#ffffff';
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(bx, by, 26, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        // Little bubble dots
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(bx - 24, by + 20, 6, 0, Math.PI * 2);
+        ctx.arc(bx - 32, by + 29, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.font = '24px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(FOODS[state.craving].emoji, bx, by + 1);
+      }
+
+      // 6. Rattle & Water Visual Effects
+      if (state.rattleAnim > 0) {
+        const rx = L.cx - L.headR - 26 + Math.sin(performance.now() * 0.025) * 10;
+        const ry = L.headY - 22;
+        ctx.font = '32px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('🧸', rx, ry);
+      }
+      if (state.waterAnim > 0) {
+        ctx.font = '30px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('💧', L.mouthX + 26, L.mouthY - (1 - state.waterAnim) * 28);
+      }
+
+      // 7. Highchair Tray
+      ctx.fillStyle = light ? '#ffffff' : '#334155';
+      roundRect(ctx, L.trayLeft, L.trayTop, L.trayW, L.trayH, 16);
+      ctx.fill();
+      ctx.strokeStyle = light ? '#cbd5e1' : '#475569';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      // Tray inner rim
+      ctx.fillStyle = light ? '#f8fafc' : '#263244';
+      roundRect(ctx, L.trayLeft + 8, L.trayTop + 6, L.trayW - 16, L.trayH - 12, 10);
+      ctx.fill();
+
+      // 8. BLW Items on Tray
+      state.trayItems.forEach(item => {
+        ctx.save();
+        ctx.translate(item.x + (item.wobble || 0), item.y + 6);
+        ctx.scale(item.scale, item.scale);
+        ctx.font = '30px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(FOODS[item.foodId].emoji, 0, 0);
+        ctx.restore();
+      });
+
+      // 9. Toddler Hands (Reaching for BLW OR Slapping!)
+      const leftHandBaseX = L.cx - L.headR * 0.85;
+      const rightHandBaseX = L.cx + L.headR * 0.85;
+      const handBaseY = L.trayTop - 2;
+
+      let lhx = leftHandBaseX, lhy = handBaseY;
+      let rhx = rightHandBaseX, rhy = handBaseY;
+
+      if (T.reachingItem) {
+        const p = T.reachProgress;
+        if (T.reachingItem.x < L.cx) {
+          lhx = lerp(leftHandBaseX, T.reachingItem.x, p);
+          lhy = lerp(handBaseY, T.reachingItem.y + 6, p);
+        } else {
+          rhx = lerp(rightHandBaseX, T.reachingItem.x, p);
+          rhy = lerp(handBaseY, T.reachingItem.y + 6, p);
+        }
+      }
+
+      if (T.mode === 'slap_windup') {
+        const sx = T.slapSide < 0 ? leftHandBaseX - 18 : rightHandBaseX + 18;
+        const sy = L.headY + 12;
+        if (T.slapSide < 0) { lhx = sx; lhy = sy; } else { rhx = sx; rhy = sy; }
+        // Red telegraph warning ring!
+        ctx.strokeStyle = 'rgba(239, 68, 68, 0.85)';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(sx, sy, 22 + Math.sin(performance.now() * 0.03) * 4, 0, Math.PI * 2);
+        ctx.stroke();
+      } else if (T.mode === 'slapping') {
+        if (T.slapSide < 0) { lhx = L.mouthX + 12; lhy = L.mouthY; }
+        else { rhx = L.mouthX - 12; rhy = L.mouthY; }
+      }
+
+      drawHand(ctx, lhx, lhy);
+      drawHand(ctx, rhx, rhy);
+
+      // 10. Hungry Dog Bello (Level 4+)
+      if (lvl.dog) {
+        const D = state.dog;
+        const dy = L.floorY - 22 - D.jumpY;
+        ctx.save();
+        ctx.translate(D.x, dy);
+        ctx.scale(D.dir < 0 ? 1 : -1, 1);
+        ctx.font = '40px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('🐶', 0, 0);
+        ctx.restore();
+      }
+
+      // 11. Falling BLW Items (with bright catch target ring!)
+      state.fallingItems.forEach(it => {
+        ctx.save();
+        ctx.translate(it.x, it.y);
+        // Glowing catch ring
+        ctx.fillStyle = 'rgba(250, 204, 21, 0.25)';
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(0, 0, it.radius + 7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.rotate(it.rot);
+        ctx.font = '30px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(FOODS[it.foodId].emoji, 0, 0);
+        ctx.restore();
+      });
+
+      // 12. Active Spoon + Airplane Trail
+      if (state.spoon.active) {
+        // Trail
+        if (state.spoon.trail.length > 2) {
+          ctx.strokeStyle = state.spoon.airplaneCharge > 40 ? 'rgba(14,165,233,0.5)' : 'rgba(249,115,22,0.28)';
+          ctx.lineWidth = 6;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          state.spoon.trail.forEach((p, idx) => {
+            if (idx === 0) ctx.moveTo(p.x, p.y);
+            else ctx.lineTo(p.x, p.y);
+          });
+          ctx.stroke();
+        }
+        drawSpoon(ctx, state.spoon.x, state.spoon.y, state.spoon.loaded, lvl.breiColor);
+      }
+
+      // 13. Screen Splatters
+      state.splatters.forEach(sp => {
+        ctx.save();
+        ctx.globalAlpha = sp.alpha;
+        ctx.fillStyle = sp.color;
+        ctx.beginPath();
+        ctx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2);
+        ctx.fill();
+        sp.blobs.forEach(b => {
+          ctx.beginPath();
+          ctx.arc(sp.x + b.dx, sp.y + b.dy, b.r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        // Little highlight
+        ctx.fillStyle = 'rgba(255,255,255,0.35)';
+        ctx.beginPath();
+        ctx.arc(sp.x - sp.r * 0.28, sp.y - sp.r * 0.28, sp.r * 0.22, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+
+      // 14. Particles
+      state.particles.forEach(pt => {
+        ctx.fillStyle = pt.color;
+        ctx.globalAlpha = Math.max(0, pt.life * 1.4);
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+
+      // 15. Floating Popups
+      state.popups.forEach(p => {
+        const a = Math.min(1, p.life / (p.maxLife * 0.5));
+        ctx.save();
+        ctx.globalAlpha = a;
+        ctx.font = '800 15px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = 'rgba(255,255,255,0.92)';
+        ctx.strokeText(p.text, p.x, p.y);
+        ctx.fillStyle = p.color;
+        ctx.fillText(p.text, p.x, p.y);
+        ctx.restore();
+      });
+    }
+
+    function drawHand(ctx, x, y) {
+      ctx.fillStyle = '#fde2c4';
+      ctx.strokeStyle = '#e5b894';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(x, y, 14, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    function drawSpoon(ctx, x, y, loaded, breiColor) {
+      ctx.save();
+      ctx.translate(x, y);
+      // Handle pointing down-right so finger doesn't block view
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 8;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(8, 6);
+      ctx.lineTo(44, 34);
+      ctx.stroke();
+
+      // Spoon bowl
+      ctx.fillStyle = '#e2e8f0';
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 18, 12, -0.3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Puree mound
+      if (loaded) {
+        ctx.fillStyle = breiColor;
+        ctx.beginPath();
+        ctx.ellipse(-1, -3, 13, 9, -0.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,0.35)';
+        ctx.beginPath();
+        ctx.arc(-5, -6, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function roundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function lerp(a, b, t) { return a + (b - a) * t; }
+
+    // ==================== INIT ====================
+    renderMenu();
+  })();
+  </script>
+</body>
+</html>
