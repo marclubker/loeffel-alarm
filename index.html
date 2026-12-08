@@ -71,6 +71,15 @@
       opacity: 0.58;
       border-color: #ef4444 !important;
     }
+    .bored-card {
+      opacity: 0.72;
+      border-style: dashed !important;
+      border-color: #94a3b8 !important;
+    }
+    .hot-card {
+      border-color: #ef4444 !important;
+      box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.35);
+    }
     @keyframes moodDanger {
       0%, 100% { opacity: 1; }
       50% { opacity: 0.45; }
@@ -125,7 +134,7 @@
           </div>
 
           <ul class="text-xs text-[var(--muted-foreground)] space-y-1.5">
-            <li class="flex items-center gap-2"><span>✅</span><span>Alle 6 Level + Endlos-Buffet inklusive</span></li>
+            <li class="flex items-center gap-2"><span>✅</span><span>Alle 12 Level + Endlos-Buffet inklusive</span></li>
             <li class="flex items-center gap-2"><span>♾️</span><span><strong class="text-[var(--foreground)]">Unendlich oft spielbar</strong> – Spielgeld lädt gratis nach</span></li>
             <li class="flex items-center gap-2"><span>📱</span><span>Kein echtes Geld, keine Zahlung, nur zum Spaß!</span></li>
           </ul>
@@ -186,22 +195,30 @@
         </div>
         <div class="grid grid-cols-2 gap-2 text-[var(--muted-foreground)]">
           <div class="rounded-xl bg-[var(--background)] p-2 border border-[var(--border)]">
-            <div class="font-semibold text-[var(--foreground)]">🥣 Brei füttern</div>
-            Ziehe von der Breischüssel zum Mund. Kreise = ✈️ Flugzeug!
+            <div class="font-semibold text-[var(--foreground)]">🥣 Brei &amp; Pusten</div>
+            Ziehe Brei zum Mund. Kreise = ✈️ Flugzeug! Heißer Brei (🔥): in der Luft wedeln.
           </div>
           <div class="rounded-xl bg-[var(--background)] p-2 border border-[var(--border)]">
-            <div class="font-semibold text-[var(--foreground)]">🥦 BLW-Stücke</div>
-            Tippe Essen aufs Tablett. Fange geworfene Stücke per Tipp!
+            <div class="font-semibold text-[var(--foreground)]">🥦 BLW &amp; Reflexe</div>
+            Lege Essen aufs Tablett. Tippe schnell: Würfe, 🤧 Niesen, 🥤 Becher &amp; 🐱 Minka!
           </div>
         </div>
       </div>
 
-      <!-- Level Grid -->
-      <div class="flex items-center justify-between mb-2">
-        <h2 class="text-sm font-bold uppercase tracking-wider text-[var(--muted-foreground)]">Level auswählen</h2>
-        <button id="unlockAllBtn" type="button" class="text-xs underline text-[var(--link)] px-1 py-0.5">
-          Alle freischalten
-        </button>
+      <!-- Level Grid Header & Difficulty Bar -->
+      <div class="flex items-center justify-between gap-2 mb-2 flex-wrap">
+        <div class="flex items-center">
+          <h2 class="text-sm font-bold uppercase tracking-wider text-[var(--muted-foreground)]">Level</h2>
+          <span id="menuStarSummary" class="ml-2 text-xs font-bold text-amber-500">⭐ 0/36</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="hardModeBtn" type="button" class="btn-press px-2.5 py-1 rounded-lg text-xs font-bold border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)]">
+            Normal
+          </button>
+          <button id="unlockAllBtn" type="button" class="text-xs underline text-[var(--link)] px-1 py-0.5">
+            Alle freischalten
+          </button>
+        </div>
       </div>
 
       <div id="levelList" class="grid grid-cols-1 gap-2.5 pb-4">
@@ -342,8 +359,8 @@
         emoji: '🥣',
         type: 'brei',
         color: '#f97316',
-        fullness: 13,
-        mood: 5
+        fullness: 10,
+        mood: 3
       },
       banane: {
         id: 'banane',
@@ -351,8 +368,8 @@
         emoji: '🍌',
         type: 'blw',
         color: '#facc15',
-        fullness: 11,
-        mood: 6
+        fullness: 9,
+        mood: 4
       },
       brokkoli: {
         id: 'brokkoli',
@@ -360,8 +377,8 @@
         emoji: '🥦',
         type: 'blw',
         color: '#22c55e',
-        fullness: 12,
-        mood: 5
+        fullness: 9.5,
+        mood: 3
       },
       avocado: {
         id: 'avocado',
@@ -369,8 +386,8 @@
         emoji: '🥑',
         type: 'blw',
         color: '#84cc16',
-        fullness: 12,
-        mood: 6
+        fullness: 10,
+        mood: 4
       },
       nudeln: {
         id: 'nudeln',
@@ -378,8 +395,8 @@
         emoji: '🍝',
         type: 'blw',
         color: '#fbbf24',
-        fullness: 13,
-        mood: 7
+        fullness: 10.5,
+        mood: 4
       },
       beeren: {
         id: 'beeren',
@@ -387,10 +404,41 @@
         emoji: '🫐',
         type: 'blw',
         color: '#6366f1',
+        fullness: 8.5,
+        mood: 5
+      },
+      kaese: {
+        id: 'kaese',
+        name: 'Käse',
+        emoji: '🧀',
+        type: 'blw',
+        color: '#f59e0b',
         fullness: 10,
-        mood: 8
+        mood: 4
+      },
+      gurke: {
+        id: 'gurke',
+        name: 'Gurke',
+        emoji: '🥒',
+        type: 'blw',
+        color: '#10b981',
+        fullness: 8.5,
+        mood: 4
+      },
+      erdbeere: {
+        id: 'erdbeere',
+        name: 'Erdbeere',
+        emoji: '🍓',
+        type: 'blw',
+        color: '#f43f5e',
+        fullness: 9,
+        mood: 5
       }
     };
+
+    function getFoodColor(foodId) {
+      return foodId === 'brei' ? state.level.breiColor : FOODS[foodId].color;
+    }
 
     // ==================== LEVEL CONFIGURATIONS ====================
     const LEVELS = [
@@ -398,16 +446,19 @@
         id: 1,
         name: 'Erster Löffel',
         subtitle: 'Nur Brei • Sanfter Einstieg',
+        tier: 'Einstieg',
         emoji: '🥕',
         breiColor: '#f97316',
         breiName: 'Karottenbrei',
         foods: ['brei'],
-        time: 65,
-        moodDrain: 0.75,
-        headTurnChance: 0.28,
+        time: 52,
+        appetite: 1.0,
+        moodDrain: 1.05,
+        headTurnChance: 0.34,
         slapChance: 0,
         throwChance: 0,
         cravings: false,
+        boredomLimit: 0,
         dog: false,
         picky: false,
         bossSplatter: false,
@@ -416,119 +467,392 @@
       {
         id: 2,
         name: 'Fingerfood-Entdecker',
-        subtitle: 'BLW-Start • Schwerkraft-Test!',
+        subtitle: 'BLW-Start • Schwerkraft & Abwechslung',
+        tier: 'Einstieg',
         emoji: '🥦',
         breiColor: '#eab308',
         breiName: 'Kürbisbrei',
         foods: ['brei', 'banane', 'brokkoli'],
-        time: 70,
-        moodDrain: 1.0,
-        headTurnChance: 0.25,
+        time: 56,
+        appetite: 1.12,
+        moodDrain: 1.30,
+        headTurnChance: 0.30,
         slapChance: 0,
-        throwChance: 0.38,
+        throwChance: 0.44,
+        gravity: 315,
+        boredomLimit: 2,
         cravings: false,
         dog: false,
         picky: false,
         bossSplatter: false,
-        tip: 'Neu: Tippe auf 🍌 Banane oder 🥦 Brokkoli, um Stücke aufs Tablett zu legen. Wenn das Kind frech grinst und wirft, tippe das fallende Stück schnell an!'
+        tip: 'Neu: Tippe auf 🍌 Banane oder 🥦 Brokkoli, um Stücke aufs Tablett zu legen. Fange geworfene Stücke schnell per Tipp! Wechsle ab – mehr als 2× dasselbe hintereinander wird langweilig („Schon wieder?!“).'
       },
       {
         id: 3,
-        name: 'Löffel-Slap & Mix',
+        name: 'Wunsch-Konzert & Patschehand',
         subtitle: 'Wünsche & Patschehändchen',
+        tier: 'Knifflig',
         emoji: '✋',
         breiColor: '#84cc16',
         breiName: 'Erbsenbrei',
         foods: ['brei', 'banane', 'brokkoli', 'avocado'],
-        time: 75,
-        moodDrain: 1.25,
-        headTurnChance: 0.32,
-        slapChance: 0.34,
-        throwChance: 0.42,
+        time: 60,
+        appetite: 1.18,
+        moodDrain: 1.50,
+        headTurnChance: 0.34,
+        slapChance: 0.38,
+        slapWindup: 0.58,
+        throwChance: 0.46,
+        gravity: 330,
+        boredomLimit: 2,
         cravings: true,
+        cravingDuration: 10.5,
+        cravingPenalty: 9,
         dog: false,
         picky: false,
         bossSplatter: false,
-        tip: 'Achtung: Achte auf die Gedankenblase! Außerdem hebt das Kind jetzt die Hand zum Löffel-Slap (roter Ring) – zieh den Löffel kurz weg oder nutze die 🧸 Rassel!'
+        tip: 'Achtung: Achte auf den Wunsch in der Gedankenblase – trödelst du zu lange, sinkt die Laune! Hebt das Kind die Hand (roter Ring), zieh den Löffel kurz zurück oder nutze 🧸 Rassel.'
       },
       {
         id: 4,
-        name: 'Der hungrige Hund',
-        subtitle: 'Bello lauert unterm Stuhl!',
+        name: 'Der hungrige Bello',
+        subtitle: 'Bello lauert & jagt heruntergefallenes Essen!',
+        tier: 'Knifflig',
         emoji: '🐶',
         breiColor: '#f59e0b',
         breiName: 'Süßkartoffel',
         foods: ['brei', 'banane', 'brokkoli', 'avocado', 'nudeln'],
-        time: 80,
-        moodDrain: 1.45,
+        time: 62,
+        appetite: 1.24,
+        moodDrain: 1.65,
         headTurnChance: 0.36,
-        slapChance: 0.38,
-        throwChance: 0.48,
+        slapChance: 0.42,
+        slapWindup: 0.56,
+        throwChance: 0.50,
+        gravity: 345,
+        boredomLimit: 2,
         cravings: true,
+        cravingDuration: 10.0,
+        cravingPenalty: 9,
         dog: true,
+        dogSpeed: 105,
         picky: false,
         bossSplatter: false,
-        tip: 'Bello schleicht unter dem Hochstuhl! Lass kein BLW-Stück zu ihm fallen, sonst schnappt er es weg und das Chaos steigt.'
+        tip: 'Bello rennt jetzt gezielt zu fallenden Stücken! Fange geworfenes Fingerfood rechtzeitig in der Luft ab, bevor Bello es sich schnappt.'
       },
       {
         id: 5,
         name: 'Zahnungs-Tag',
         subtitle: 'Picky Eater & schnelle Laune',
+        tier: 'Knifflig',
         emoji: '😖',
         breiColor: '#a855f7',
         breiName: 'Beerenbrei',
         foods: ['brei', 'banane', 'brokkoli', 'avocado', 'nudeln', 'beeren'],
-        time: 85,
-        moodDrain: 1.8,
-        headTurnChance: 0.40,
-        slapChance: 0.42,
-        throwChance: 0.50,
+        time: 64,
+        appetite: 1.28,
+        moodDrain: 1.85,
+        headTurnChance: 0.38,
+        slapChance: 0.44,
+        slapWindup: 0.55,
+        throwChance: 0.52,
+        gravity: 355,
+        boredomLimit: 2,
         cravings: true,
+        cravingDuration: 9.5,
+        cravingPenalty: 10,
         dog: true,
+        dogSpeed: 112,
         picky: true,
+        igittCount: 1,
+        igittInterval: 14,
         bossSplatter: false,
-        tip: 'Zahnungs-Tag! Eine Zutat wird plötzlich mit ❌ als „IGITT!“ abgelehnt (wechselt regelmäßig). Gib regelmäßig 🥤 Wasser für gute Laune!'
+        tip: 'Zahnungs-Tag! Eine Zutat wird plötzlich mit ❌ als „IGITT!“ abgelehnt. Tippe IGITT-Stücke auf dem Tablett an, um sie wegzuwerfen, und halte mit 🥤 Wasser die Laune oben!'
       },
       {
         id: 6,
-        name: 'Spaghetti-Bolognese-Finale',
-        subtitle: 'BOSS-LEVEL • Maximales Chaos',
-        emoji: '🍝',
-        breiColor: '#dc2626',
-        breiName: 'Bolognese-Brei',
-        foods: ['brei', 'banane', 'brokkoli', 'avocado', 'nudeln', 'beeren'],
-        time: 90,
-        moodDrain: 2.05,
-        headTurnChance: 0.44,
-        slapChance: 0.50,
-        throwChance: 0.55,
+        name: 'Pusten! Heißer Brei',
+        subtitle: 'Heißer Brei & neuer 🧀 Käse',
+        tier: 'Chaos',
+        emoji: '🔥',
+        breiColor: '#ef4444',
+        breiName: 'Tomatenbrei',
+        foods: ['brei', 'banane', 'kaese', 'brokkoli', 'nudeln'],
+        time: 65,
+        appetite: 1.32,
+        moodDrain: 1.95,
+        headTurnChance: 0.38,
+        slapChance: 0.46,
+        slapWindup: 0.54,
+        throwChance: 0.52,
+        gravity: 360,
+        boredomLimit: 2,
         cravings: true,
+        cravingDuration: 9.5,
+        cravingPenalty: 10,
         dog: true,
+        dogSpeed: 115,
         picky: true,
-        bossSplatter: true,
-        tip: 'Das große Finale! Tomatensoße überall – wische Spritzer mit dem Finger oder dem 🧻 Tuch weg, fange Nudeln vor Bello und meistere alle Wünsche!'
+        igittCount: 1,
+        igittInterval: 14,
+        hotBrei: true,
+        hotBreiInterval: 10,
+        bossSplatter: false,
+        tip: 'Neu: Dampfender Tomatenbrei! Wenn 🔥 über dem Brei erscheint, wedle den Löffel ein paar Mal in der Luft zum Abkühlen (💨), bevor du fütterst – sonst verbrennt sich das Kind!'
       },
       {
         id: 7,
+        name: 'Hatschi-Alarm!',
+        subtitle: 'Nies-Gefahr, 🥒 Gurke & Brei-IGITT',
+        tier: 'Chaos',
+        emoji: '🤧',
+        breiColor: '#16a34a',
+        breiName: 'Spinatbrei',
+        foods: ['brei', 'gurke', 'kaese', 'avocado', 'nudeln', 'beeren'],
+        time: 66,
+        appetite: 1.36,
+        moodDrain: 2.10,
+        headTurnChance: 0.40,
+        slapChance: 0.46,
+        slapWindup: 0.52,
+        throwChance: 0.52,
+        gravity: 365,
+        boredomLimit: 2,
+        cravings: true,
+        cravingDuration: 9.2,
+        cravingPenalty: 10,
+        dog: true,
+        dogSpeed: 118,
+        picky: true,
+        igittCount: 1,
+        igittInterval: 13,
+        pickyBrei: true,
+        hotBrei: true,
+        hotBreiInterval: 11,
+        sneezeInterval: 11.5,
+        bossSplatter: false,
+        tip: 'Hatschi-Alarm! Tippe schnell die Nase an (oder drücke 🧻 Tuch), wenn das Kind zum Niesen ausholt – sonst fliegt alles vom Tablett! Achtung: Jetzt kann auch Brei IGITT sein!'
+      },
+      {
+        id: 8,
+        name: 'Wackel-Becher',
+        subtitle: 'Trinkbecher retten & 🍓 Erdbeere',
+        tier: 'Chaos',
+        emoji: '🥤',
+        breiColor: '#ea580c',
+        breiName: 'Kürbis-Apfel',
+        foods: ['brei', 'erdbeere', 'kaese', 'gurke', 'brokkoli', 'nudeln'],
+        time: 68,
+        appetite: 1.40,
+        moodDrain: 2.20,
+        headTurnChance: 0.40,
+        slapChance: 0.48,
+        slapWindup: 0.52,
+        throwChance: 0.54,
+        gravity: 370,
+        boredomLimit: 2,
+        cravings: true,
+        cravingDuration: 9.0,
+        cravingPenalty: 10,
+        dog: true,
+        dogSpeed: 122,
+        picky: true,
+        igittCount: 1,
+        igittInterval: 13,
+        pickyBrei: true,
+        hotBrei: true,
+        hotBreiInterval: 11,
+        sneezeInterval: 12.5,
+        sippyCup: true,
+        cupInterval: 10.5,
+        bossSplatter: false,
+        tip: 'Neu: Der Trinkbecher am rechten Tablett-Rand! Wenn er gefährlich kippt, tippe ihn schnell wieder aufrecht, sonst gibt es eine riesige Pfütze!'
+      },
+      {
+        id: 9,
+        name: '„Ich selber!“',
+        subtitle: 'Löffel-Klau & 2× IGITT gleichzeitig!',
+        tier: 'Schwer',
+        emoji: '🥄',
+        breiColor: '#f59e0b',
+        breiName: 'Mangobrei',
+        foods: ['brei', 'banane', 'erdbeere', 'kaese', 'avocado', 'nudeln'],
+        time: 70,
+        appetite: 1.45,
+        moodDrain: 2.30,
+        headTurnChance: 0.42,
+        slapChance: 0.42,
+        slapWindup: 0.50,
+        spoonGrabChance: 0.34,
+        throwChance: 0.56,
+        gravity: 380,
+        boredomLimit: 2,
+        cravings: true,
+        cravingDuration: 8.8,
+        cravingPenalty: 11,
+        dog: true,
+        dogSpeed: 126,
+        picky: true,
+        igittCount: 2,
+        igittInterval: 12.5,
+        pickyBrei: true,
+        hotBrei: true,
+        hotBreiInterval: 10.5,
+        sippyCup: true,
+        cupInterval: 11,
+        bossSplatter: false,
+        tip: '„Ich selber!“ Schnappt sich das Kind den Löffel (✊), wackle wild oder tippe schnell zum Befreien! Außerdem sind jetzt bis zu 2 Zutaten gleichzeitig IGITT!'
+      },
+      {
+        id: 10,
+        name: 'Katze Minka am Tisch',
+        subtitle: 'Minka klaut & Doppel-Würfe!',
+        tier: 'Schwer',
+        emoji: '🐱',
+        breiColor: '#be123c',
+        breiName: 'Rote-Bete-Brei',
+        foods: ['brei', 'gurke', 'erdbeere', 'kaese', 'brokkoli', 'beeren'],
+        time: 72,
+        appetite: 1.50,
+        moodDrain: 2.40,
+        headTurnChance: 0.42,
+        slapChance: 0.45,
+        slapWindup: 0.49,
+        spoonGrabChance: 0.34,
+        throwChance: 0.56,
+        doubleThrow: true,
+        gravity: 390,
+        boredomLimit: 2,
+        cravings: true,
+        cravingDuration: 8.5,
+        cravingPenalty: 11,
+        dog: true,
+        dogSpeed: 132,
+        picky: true,
+        igittCount: 2,
+        igittInterval: 12,
+        pickyBrei: true,
+        hotBrei: true,
+        hotBreiInterval: 10,
+        cat: true,
+        catInterval: 10.0,
+        bossSplatter: false,
+        tip: 'Katze Minka schleicht links ans Tablett und angelt nach Essen für Bello! Tippe sie schnell weg (Ksch!), und achte auf freche Doppel-Würfe!'
+      },
+      {
+        id: 11,
+        name: 'Spaghetti-Bolognese-Chaos',
+        subtitle: 'MINI-BOSS • Soßen-Alarm & volles Chaos',
+        tier: 'BOSS',
+        emoji: '🍝',
+        breiColor: '#dc2626',
+        breiName: 'Bolognese-Brei',
+        foods: ['brei', 'nudeln', 'kaese', 'brokkoli', 'erdbeere', 'beeren'],
+        time: 74,
+        appetite: 1.55,
+        moodDrain: 2.55,
+        headTurnChance: 0.44,
+        slapChance: 0.50,
+        slapWindup: 0.48,
+        spoonGrabChance: 0.36,
+        throwChance: 0.58,
+        doubleThrow: true,
+        gravity: 400,
+        boredomLimit: 2,
+        cravings: true,
+        cravingDuration: 8.2,
+        cravingPenalty: 11,
+        dog: true,
+        dogSpeed: 138,
+        picky: true,
+        igittCount: 2,
+        igittInterval: 12,
+        pickyBrei: true,
+        hotBrei: true,
+        hotBreiInterval: 10,
+        sneezeInterval: 11,
+        sippyCup: true,
+        cupInterval: 10,
+        cat: true,
+        catInterval: 10.5,
+        bossSplatter: true,
+        splatterInterval: 8.5,
+        tip: 'Bolognese-Chaos! Rote Spritzer fliegen automatisch an die Linse und ziehen Laune ab – wische sie weg, halte Becher & Minka in Schach und füttere flott!'
+      },
+      {
+        id: 12,
+        name: 'Kindergeburtstag-Finale',
+        subtitle: 'GROSSES FINALE • Alles auf einmal!',
+        tier: 'BOSS',
+        emoji: '🎂',
+        breiColor: '#db2777',
+        breiName: 'Festtags-Beerenbrei',
+        foods: ['brei', 'erdbeere', 'banane', 'kaese', 'nudeln', 'beeren'],
+        time: 78,
+        appetite: 1.65,
+        moodDrain: 2.75,
+        headTurnChance: 0.46,
+        slapChance: 0.54,
+        slapWindup: 0.45,
+        spoonGrabChance: 0.38,
+        throwChance: 0.62,
+        doubleThrow: true,
+        gravity: 420,
+        boredomLimit: 2,
+        cravings: true,
+        cravingDuration: 7.5,
+        cravingPenalty: 12,
+        strictCravings: true,
+        dog: true,
+        dogSpeed: 145,
+        picky: true,
+        igittCount: 2,
+        igittInterval: 11,
+        pickyBrei: true,
+        hotBrei: true,
+        hotBreiInterval: 9,
+        sneezeInterval: 10,
+        sippyCup: true,
+        cupInterval: 9.5,
+        cat: true,
+        catInterval: 9.5,
+        bossSplatter: true,
+        splatterInterval: 7.5,
+        tip: 'Das große Kindergeburtstag-Finale! Alle Chaos-Faktoren sind aktiv, und Wünsche sind streng: Nicht-Gewünschtes verdirbt sogar die Laune!'
+      },
+      {
+        id: 13,
         name: 'Endlos-Buffet',
-        subtitle: '∞ Highscore-Jagd • Wird immer schneller',
+        subtitle: '∞ Highscore-Jagd • Eskaliert von Gang zu Gang',
+        tier: 'Endlos',
         emoji: '🏆',
         breiColor: '#ef4444',
         breiName: 'Überraschungsbrei',
         foods: ['brei', 'banane', 'brokkoli', 'avocado', 'nudeln', 'beeren'],
         time: 999,
         endless: true,
-        moodDrain: 1.35,
-        headTurnChance: 0.35,
-        slapChance: 0.38,
-        throwChance: 0.45,
+        appetite: 1.25,
+        moodDrain: 1.65,
+        headTurnChance: 0.38,
+        slapChance: 0.40,
+        slapWindup: 0.54,
+        throwChance: 0.48,
+        gravity: 345,
+        boredomLimit: 2,
         cravings: true,
+        cravingDuration: 9.5,
+        cravingPenalty: 10,
         dog: true,
+        dogSpeed: 115,
         picky: true,
-        bossSplatter: true,
-        tip: 'Endlos-Modus! Jede 100% Sättigung startet den nächsten Gang mit höherem Tempo. Wie viele Punkte schaffst du, bevor die Laune kippt?'
+        igittCount: 1,
+        igittInterval: 13,
+        bossSplatter: false,
+        tip: 'Endlos-Modus! Mit jedem Gang wechseln Menü & Brei und neue Chaos-Mechaniken (🔥 Heißer Brei, 🤧 Niesen, 🥤 Becher, 🥄 Klau, 🐱 Minka) kommen dazu!'
       }
     ];
+
+    const CAMPAIGN_COUNT = LEVELS.filter(l => !l.endless).length;
 
     // ==================== SAVE STATE ====================
     const STORAGE_KEY = 'loeffel_alarm_save_v1';
@@ -538,6 +862,7 @@
         stars: {},
         endlessBest: 0,
         muted: false,
+        hardMode: false,
         virtualWallet: 50,
         virtualSpent: 0,
         playsCount: 0
@@ -552,6 +877,10 @@
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch (_) {}
     }
     let saveData = loadSave();
+
+    function getDiffMult() {
+      return saveData.hardMode ? 1.22 : 1.0;
+    }
 
     // ==================== WEB AUDIO ENGINE ====================
     let audioCtx = null;
@@ -655,6 +984,33 @@
         case 'throw':
           tone(300, 620, 0.13, 'sine', 0.1);
           break;
+        case 'slapWarn':
+          tone(660, 440, 0.12, 'square', 0.09, 0);
+          break;
+        case 'sneezeWarn':
+          tone(420, 680, 0.14, 'sine', 0.12, 0);
+          tone(520, 790, 0.14, 'sine', 0.12, 0.15);
+          break;
+        case 'sneeze':
+          noiseBurst(0.24, 2400, 0.24);
+          tone(320, 110, 0.22, 'sawtooth', 0.14, 0);
+          break;
+        case 'cool':
+          noiseBurst(0.16, 2600, 0.11);
+          tone(520, 880, 0.14, 'sine', 0.12, 0.04);
+          break;
+        case 'meow':
+          tone(680, 920, 0.14, 'triangle', 0.13, 0);
+          tone(920, 560, 0.2, 'triangle', 0.12, 0.13);
+          break;
+        case 'cupWarn':
+          tone(580, 480, 0.09, 'triangle', 0.12, 0);
+          tone(580, 480, 0.09, 'triangle', 0.12, 0.12);
+          break;
+        case 'grab':
+          tone(240, 390, 0.11, 'square', 0.1, 0);
+          tone(390, 290, 0.1, 'square', 0.09, 0.1);
+          break;
         case 'win':
           [523, 659, 784, 1046].forEach((f, i) => tone(f, f * 1.02, 0.18, 'triangle', 0.16, i * 0.11));
           break;
@@ -680,6 +1036,8 @@
     const levelList = document.getElementById('levelList');
     const menuSoundBtn = document.getElementById('menuSoundBtn');
     const gameSoundBtn = document.getElementById('gameSoundBtn');
+    const hardModeBtn = document.getElementById('hardModeBtn');
+    const menuStarSummary = document.getElementById('menuStarSummary');
     const unlockAllBtn = document.getElementById('unlockAllBtn');
     const backBtn = document.getElementById('backBtn');
 
@@ -811,6 +1169,17 @@
 
     // ==================== MENU RENDERING ====================
     function renderMenu() {
+      const totalStars = LEVELS.filter(l => !l.endless).reduce((acc, l) => acc + (saveData.stars[l.id] || 0), 0);
+      menuStarSummary.textContent = `⭐ ${totalStars}/${CAMPAIGN_COUNT * 3}`;
+
+      if (saveData.hardMode) {
+        hardModeBtn.textContent = '🔥 Profi +50% Pkt';
+        hardModeBtn.className = 'btn-press px-2.5 py-1 rounded-lg text-xs font-extrabold border border-amber-600 bg-amber-500 text-white shadow-sm';
+      } else {
+        hardModeBtn.textContent = 'Normal';
+        hardModeBtn.className = 'btn-press px-2.5 py-1 rounded-lg text-xs font-bold border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)]';
+      }
+
       levelList.innerHTML = '';
       LEVELS.forEach(lvl => {
         const locked = lvl.id > saveData.unlocked && !lvl.endless;
@@ -825,7 +1194,9 @@
 
         let rightBadge = '';
         if (isLocked) {
-          rightBadge = `<span class="text-lg">🔒</span>`;
+          rightBadge = lvl.endless
+            ? `<div class="flex items-center gap-1.5"><span class="text-[11px] font-bold text-[var(--muted-foreground)]">Ab Lv 4</span><span class="text-lg">🔒</span></div>`
+            : `<span class="text-lg">🔒</span>`;
         } else if (lvl.endless) {
           rightBadge = `<div class="text-right"><div class="text-xs text-[var(--muted-foreground)]">Rekord</div><div class="font-mono font-bold text-xs">${saveData.endlessBest || 0}</div></div>`;
         } else {
@@ -833,12 +1204,25 @@
           rightBadge = `<div class="text-sm tracking-tight">${s}</div>`;
         }
 
+        const tierColors = {
+          Einstieg: 'text-emerald-600 dark:text-emerald-400',
+          Knifflig: 'text-amber-600 dark:text-amber-400',
+          Chaos: 'text-orange-600 dark:text-orange-400',
+          Schwer: 'text-rose-600 dark:text-rose-400',
+          BOSS: 'text-red-600 dark:text-red-400',
+          Endlos: 'text-sky-600 dark:text-sky-400'
+        };
+        const tierCls = tierColors[lvl.tier] || 'text-[var(--muted-foreground)]';
+
         card.innerHTML = `
           <div class="w-12 h-12 rounded-xl bg-[var(--background)] border border-[var(--border)] flex items-center justify-center text-2xl shrink-0">
             ${lvl.emoji}
           </div>
           <div class="flex-1 min-w-0">
-            <div class="font-bold text-sm truncate">${lvl.endless ? '∞' : 'Level ' + lvl.id}: ${lvl.name}</div>
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span class="font-bold text-sm truncate">${lvl.endless ? '∞' : 'Lv ' + lvl.id}: ${lvl.name}</span>
+              <span class="shrink-0 text-[10px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] ${tierCls}">${lvl.tier || ''}</span>
+            </div>
             <div class="text-xs text-[var(--muted-foreground)] truncate">${lvl.subtitle}</div>
           </div>
           <div class="shrink-0">${rightBadge}</div>
@@ -854,8 +1238,16 @@
       });
     }
 
+    hardModeBtn.addEventListener('click', () => {
+      ensureAudio();
+      saveData.hardMode = !saveData.hardMode;
+      writeSave(saveData);
+      renderMenu();
+      playSound('scoop');
+    });
+
     unlockAllBtn.addEventListener('click', () => {
-      saveData.unlocked = 7;
+      saveData.unlocked = CAMPAIGN_COUNT + 1;
       writeSave(saveData);
       renderMenu();
       playSound('catch');
@@ -871,27 +1263,35 @@
     const state = {
       running: false,
       paused: false,
-      level: LEVELS[0],
+      baseLevel: LEVELS[0],
+      level: { ...LEVELS[0], foods: [...LEVELS[0].foods] },
       wave: 1,
-      timeLeft: 65,
+      timeLeft: 52,
       fullness: 0,
       mood: 100,
       cleanliness: 100,
       score: 0,
       combo: 0,
 
-      // Craving & Picky
+      // Craving, Picky & Boredom
       craving: null,
       cravingTimer: 0,
-      igittFood: null,
+      cravingMaxTimer: 10,
+      igittFoods: [],
       igittTimer: 0,
+      lastFoodId: null,
+      sameFoodStreak: 0,
+      trayCooldown: 0,
 
-      // Boss periodic splatter
-      bossSplatterTimer: 9,
+      // Hot Brei, Sneeze & Boss periodic splatter
+      breiHot: false,
+      hotBreiTimer: 999,
+      sneezeTimer: 999,
+      bossSplatterTimer: 999,
 
       // Toddler state machine
       toddler: {
-        mode: 'curious', // curious, mouth_open, head_turned, chewing, slap_windup, slapping, yuck, distracted
+        mode: 'mouth_open', // curious, mouth_open, head_turned, chewing, slap_windup, slapping, grab_windup, spoon_grab, sneeze_windup, sneezing, yuck, distracted
         timer: 2.0,
         mouthOpenness: 0.4,
         headAngle: 0,
@@ -905,7 +1305,11 @@
         bibStains: [],   // {rx, ry, r, color}
         reachingItem: null,
         reachProgress: 0,
-        willThrow: false
+        willThrow: false,
+        grabResistance: 0,
+        grabbedSpoonX: 0,
+        grabbedSpoonY: 0,
+        grabTugOffset: 0
       },
 
       // Spoon interaction
@@ -920,25 +1324,49 @@
         trail: [],
         airplaneCharge: 0,
         airplaneActiveTimer: 0,
-        slappedCooldown: 0
+        slappedCooldown: 0,
+        slapRolled: false,
+        isHot: false,
+        coolProgress: 0
       },
 
       // BLW pieces on tray & falling
-      trayItems: [],   // {id, foodId, x, y, slot, wobble, beingReached, scale}
-      fallingItems: [], // {id, foodId, x, y, vx, vy, rot, vrot, caught, radius}
+      trayItems: [],    // {id, foodId, x, y, slot, wobble, beingReached, scale}
+      fallingItems: [], // {id, foodId, x, y, vx, vy, rot, vrot, radius}
+
+      // Sippy cup & Cat Minka
+      cup: {
+        active: false,
+        state: 'idle', // idle, tipping, falling
+        timer: 999,
+        tipProgress: 0,
+        x: 0,
+        y: 0,
+        fallY: 0,
+        fallVy: 0,
+        rot: 0
+      },
+      cat: {
+        active: false,
+        side: -1,
+        timer: 999,
+        progress: 0,
+        x: 0,
+        y: 0
+      },
 
       // Screen splatters
       splatters: [], // {id, x, y, r, color, alpha, blobs: [...]}
 
       // Floating feedback texts & particles
-      popups: [], // {x, y, vy, text, color, life, maxLife}
+      popups: [],    // {x, y, vy, text, color, life, maxLife}
       particles: [], // {x, y, vx, vy, r, color, life}
 
       // Dog (Level 4+)
       dog: {
         x: 100,
         dir: 1,
-        speed: 75,
+        speed: 105,
         jumpY: 0,
         barkTimer: 0
       },
@@ -951,13 +1379,13 @@
         wipe: 0
       },
       maxCooldowns: {
-        airplane: 6,
-        water: 9,
-        rattle: 12,
-        wipe: 5
+        airplane: 10,
+        water: 15,
+        rattle: 18,
+        wipe: 11
       },
 
-      // Rattle visual
+      // Rattle & Water visual
       rattleAnim: 0,
       waterAnim: 0
     };
@@ -990,6 +1418,13 @@
       return { cx, headR, headY, mouthX, mouthY, trayTop, trayH, trayW, trayLeft, floorY };
     }
 
+    function getTraySlotX(L, slot) {
+      if (state.level.sippyCup) {
+        return L.trayLeft + L.trayW * (0.16 + slot * 0.26);
+      }
+      return L.trayLeft + L.trayW * (0.2 + slot * 0.3);
+    }
+
     function resizeCanvas() {
       const rect = canvasWrap.getBoundingClientRect();
       cw = Math.max(280, rect.width);
@@ -1013,9 +1448,17 @@
     function repositionTrayItems() {
       const L = getLayout();
       state.trayItems.forEach(item => {
-        item.x = L.trayLeft + L.trayW * (0.2 + item.slot * 0.3);
+        item.x = getTraySlotX(L, item.slot);
         item.y = L.trayTop + 14;
       });
+      if (state.cup && state.cup.state !== 'falling') {
+        state.cup.x = L.trayLeft + L.trayW - 22;
+        state.cup.y = L.trayTop + 4;
+      }
+      if (state.cat) {
+        state.cat.x = L.trayLeft + 8 + (state.cat.progress || 0) * 28;
+        state.cat.y = L.trayTop + 4;
+      }
     }
 
     // ==================== FOOD DOCK BUILDER ====================
@@ -1034,12 +1477,13 @@
           <span class="text-2xl leading-none pointer-events-none">${f.emoji}</span>
           <span class="text-xs font-bold mt-1 truncate max-w-full pointer-events-none">${label}</span>
           <span class="igitt-badge hidden absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-red-500 text-white text-xs font-extrabold flex items-center justify-center shadow">✕</span>
+          <span class="status-badge hidden absolute -top-1.5 -left-1.5 w-5 h-5 rounded-full bg-amber-500 text-white text-[11px] font-extrabold flex items-center justify-center shadow"></span>
         `;
 
         if (f.type === 'brei') {
           // Start dragging spoon directly from the Brei bowl!
           btn.addEventListener('pointerdown', (e) => {
-            if (!state.running || state.paused) return;
+            if (!state.running || state.paused || state.toddler.mode === 'spoon_grab') return;
             e.preventDefault();
             ensureAudio();
             startSpoonFromEvent(e);
@@ -1062,18 +1506,41 @@
       const buttons = foodDock.querySelectorAll('button[data-food-id]');
       buttons.forEach(btn => {
         const fid = btn.dataset.foodId;
-        const isCraved = state.craving === fid && state.igittFood !== fid;
-        const isIgitt = state.igittFood === fid;
+        const isIgitt = state.igittFoods.includes(fid);
+        const isCraved = state.craving === fid && !isIgitt;
+        const isHot = fid === 'brei' && state.breiHot && !isIgitt;
+        const isBored = !isIgitt && !isCraved && (state.level.boredomLimit || 0) > 0
+          && state.level.foods.length > 1
+          && state.lastFoodId === fid
+          && state.sameFoodStreak >= state.level.boredomLimit;
+
         btn.classList.toggle('crave-glow', isCraved);
         btn.classList.toggle('igitt-card', isIgitt);
-        const badge = btn.querySelector('.igitt-badge');
-        if (badge) badge.classList.toggle('hidden', !isIgitt);
+        btn.classList.toggle('bored-card', isBored);
+        btn.classList.toggle('hot-card', isHot);
+
+        const igittBadge = btn.querySelector('.igitt-badge');
+        if (igittBadge) igittBadge.classList.toggle('hidden', !isIgitt);
+
+        const statusBadge = btn.querySelector('.status-badge');
+        if (statusBadge) {
+          if (isHot) {
+            statusBadge.textContent = '🔥';
+            statusBadge.className = 'status-badge absolute -top-1.5 -left-1.5 w-5 h-5 rounded-full bg-red-500 text-white text-[11px] font-extrabold flex items-center justify-center shadow';
+          } else if (isBored) {
+            statusBadge.textContent = '😒';
+            statusBadge.className = 'status-badge absolute -top-1.5 -left-1.5 w-5 h-5 rounded-full bg-slate-500 text-white text-[11px] font-extrabold flex items-center justify-center shadow';
+          } else {
+            statusBadge.className = 'status-badge hidden absolute -top-1.5 -left-1.5 w-5 h-5 rounded-full bg-amber-500 text-white text-[11px] font-extrabold flex items-center justify-center shadow';
+          }
+        }
       });
     }
 
     // ==================== LEVEL START & MODALS ====================
     function openLevel(lvl) {
-      state.level = lvl;
+      state.baseLevel = lvl;
+      state.level = { ...lvl, foods: [...lvl.foods] };
       menuScreen.classList.add('hidden');
       gameScreen.classList.remove('hidden');
       gameScreen.classList.add('flex');
@@ -1081,11 +1548,14 @@
       resetLevelState();
       buildFoodDock();
       render();
-      showIntroModal(lvl);
+      showIntroModal(state.level);
     }
 
     function resetLevelState() {
+      state.level = { ...state.baseLevel, foods: [...state.baseLevel.foods] };
       const lvl = state.level;
+      const L = getLayout();
+
       state.running = false;
       state.paused = true;
       state.wave = 1;
@@ -1098,13 +1568,21 @@
 
       state.craving = null;
       state.cravingTimer = 2.0;
-      state.igittFood = null;
-      state.igittTimer = lvl.picky ? 7.0 : 999;
-      state.bossSplatterTimer = lvl.bossSplatter ? 11.0 : 999;
+      state.cravingMaxTimer = lvl.cravingDuration || 10;
+      state.igittFoods = [];
+      state.igittTimer = lvl.picky ? Math.max(4.5, (lvl.igittInterval || 14) * 0.45) : 999;
+      state.lastFoodId = null;
+      state.sameFoodStreak = 0;
+      state.trayCooldown = 0;
+
+      state.breiHot = false;
+      state.hotBreiTimer = lvl.hotBrei ? Math.max(4.0, (lvl.hotBreiInterval || 10) * 0.5) : 999;
+      state.sneezeTimer = lvl.sneezeInterval ? Math.max(5.0, lvl.sneezeInterval * 0.65) : 999;
+      state.bossSplatterTimer = lvl.bossSplatter ? Math.max(5.0, (lvl.splatterInterval || 9) * 0.65) : 999;
 
       state.toddler = {
         mode: 'mouth_open',
-        timer: 2.6,
+        timer: 2.4,
         mouthOpenness: 1,
         headAngle: 0,
         chewPhase: 0,
@@ -1117,7 +1595,11 @@
         bibStains: [],
         reachingItem: null,
         reachProgress: 0,
-        willThrow: false
+        willThrow: false,
+        grabResistance: 0,
+        grabbedSpoonX: 0,
+        grabbedSpoonY: 0,
+        grabTugOffset: 0
       };
 
       state.spoon = {
@@ -1131,20 +1613,43 @@
         trail: [],
         airplaneCharge: 0,
         airplaneActiveTimer: 0,
-        slappedCooldown: 0
+        slappedCooldown: 0,
+        slapRolled: false,
+        isHot: false,
+        coolProgress: 0
       };
 
       state.trayItems = [];
       state.fallingItems = [];
+      state.cup = {
+        active: !!lvl.sippyCup,
+        state: 'idle',
+        timer: lvl.sippyCup ? Math.max(4.5, (lvl.cupInterval || 10.5) * 0.6) : 999,
+        tipProgress: 0,
+        x: L.trayLeft + L.trayW - 22,
+        y: L.trayTop + 4,
+        fallY: 0,
+        fallVy: 0,
+        rot: 0
+      };
+      state.cat = {
+        active: false,
+        side: -1,
+        timer: lvl.cat ? Math.max(5.0, (lvl.catInterval || 10) * 0.65) : 999,
+        progress: 0,
+        x: L.trayLeft + 8,
+        y: L.trayTop + 4
+      };
       state.splatters = [];
       state.popups = [];
       state.particles = [];
-      state.dog = { x: cw * 0.25, dir: 1, speed: 78, jumpY: 0, barkTimer: 0 };
+      state.dog = { x: cw * 0.25, dir: 1, speed: lvl.dogSpeed || 105, jumpY: 0, barkTimer: 0 };
       state.cooldowns = { airplane: 0, water: 0, rattle: 0, wipe: 0 };
       state.rattleAnim = 0;
       state.waterAnim = 0;
 
       if (lvl.cravings) pickNewCraving();
+      syncFoodDockHighlights();
       updateHUD();
     }
 
@@ -1153,7 +1658,7 @@
       modalTitle.textContent = lvl.endless ? `∞ ${lvl.name}` : `Level ${lvl.id}: ${lvl.name}`;
       modalStars.classList.add('hidden');
       modalStats.classList.add('hidden');
-      modalDesc.textContent = lvl.tip;
+      modalDesc.textContent = saveData.hardMode ? `🔥 Profi-Modus (+50% Pkt): ${lvl.tip}` : lvl.tip;
       modalActions.innerHTML = '';
 
       const startBtn = document.createElement('button');
@@ -1189,17 +1694,19 @@
       let stars = 0;
       if (won) {
         stars = 1;
-        if (clean >= 60 && mood >= 35) stars = 2;
-        if (clean >= 80 && mood >= 60) stars = 3;
+        if (clean >= 70 && mood >= 45) stars = 2;
+        if (clean >= 85 && mood >= 70) stars = 3;
 
         if (!lvl.endless) {
           saveData.stars[lvl.id] = Math.max(saveData.stars[lvl.id] || 0, stars);
-          if (lvl.id >= saveData.unlocked && lvl.id < 7) {
+          if (lvl.id >= saveData.unlocked && lvl.id <= CAMPAIGN_COUNT) {
             saveData.unlocked = lvl.id + 1;
           }
           writeSave(saveData);
         }
-      } else if (lvl.endless) {
+      }
+
+      if (lvl.endless) {
         if (state.score > (saveData.endlessBest || 0)) {
           saveData.endlessBest = state.score;
           writeSave(saveData);
@@ -1210,9 +1717,9 @@
       if (lvl.endless) {
         modalTitle.textContent = 'Endlos-Buffet beendet!';
         modalStars.classList.add('hidden');
-        modalDesc.textContent = `Du hast ${state.wave} Gänge gemeistert! Rekord: ${saveData.endlessBest} Punkte.`;
+        modalDesc.textContent = `Du hast ${state.wave} Gänge gemeistert! Rekord: ${saveData.endlessBest} Punkte.${saveData.hardMode ? ' (🔥 Profi-Bonus aktiv)' : ''}`;
       } else if (won) {
-        modalTitle.textContent = 'Satt & Glücklich!';
+        modalTitle.textContent = saveData.hardMode ? 'Satt & Glücklich! 🔥' : 'Satt & Glücklich!';
         modalStars.textContent = '⭐'.repeat(stars) + '☆'.repeat(3 - stars);
         modalStars.classList.remove('hidden');
         const verdicts = [
@@ -1236,21 +1743,38 @@
 
       modalActions.innerHTML = '';
 
-      if (won && !lvl.endless && lvl.id < 6) {
-        const nextBtn = document.createElement('button');
-        nextBtn.type = 'button';
-        nextBtn.className = 'btn-press w-full py-3 rounded-xl font-extrabold text-sm bg-[var(--primary)] text-[var(--primary-foreground)]';
-        nextBtn.textContent = `Nächstes Level (${lvl.id + 1}) →`;
-        nextBtn.addEventListener('click', () => {
-          hideModal();
-          openLevel(LEVELS[lvl.id]); // 0-indexed, so LEVELS[lvl.id] is next level
-        });
-        modalActions.appendChild(nextBtn);
+      const hasPrimaryNext = won && !lvl.endless;
+      if (won && !lvl.endless && lvl.id < CAMPAIGN_COUNT) {
+        const nextLvl = LEVELS.find(l => l.id === lvl.id + 1);
+        if (nextLvl) {
+          const nextBtn = document.createElement('button');
+          nextBtn.type = 'button';
+          nextBtn.className = 'btn-press w-full py-3 rounded-xl font-extrabold text-sm bg-[var(--primary)] text-[var(--primary-foreground)]';
+          nextBtn.textContent = `Nächstes Level (${nextLvl.id}) →`;
+          nextBtn.addEventListener('click', () => {
+            hideModal();
+            openLevel(nextLvl);
+          });
+          modalActions.appendChild(nextBtn);
+        }
+      } else if (won && !lvl.endless && lvl.id === CAMPAIGN_COUNT) {
+        const endlessLvl = LEVELS.find(l => l.endless);
+        if (endlessLvl) {
+          const endlessBtn = document.createElement('button');
+          endlessBtn.type = 'button';
+          endlessBtn.className = 'btn-press w-full py-3 rounded-xl font-extrabold text-sm bg-[var(--primary)] text-[var(--primary-foreground)]';
+          endlessBtn.textContent = '🏆 Endlos-Buffet starten!';
+          endlessBtn.addEventListener('click', () => {
+            hideModal();
+            openLevel(endlessLvl);
+          });
+          modalActions.appendChild(endlessBtn);
+        }
       }
 
       const retryBtn = document.createElement('button');
       retryBtn.type = 'button';
-      retryBtn.className = `btn-press w-full py-2.5 rounded-xl font-bold text-sm ${(!won || lvl.id >= 6) ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'bg-[var(--background)] border border-[var(--border)]'}`;
+      retryBtn.className = `btn-press w-full py-2.5 rounded-xl font-bold text-sm ${!hasPrimaryNext ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'bg-[var(--background)] border border-[var(--border)]'}`;
       retryBtn.textContent = 'Nochmal spielen 🔄';
       retryBtn.addEventListener('click', () => {
         hideModal();
@@ -1287,37 +1811,131 @@
     }
     backBtn.addEventListener('click', returnToMenu);
 
-    // ==================== CRAVING & PICKY LOGIC ====================
+    // ==================== CRAVING, PICKY & ENDLESS PROGRESSION ====================
     function pickNewCraving() {
       const lvl = state.level;
-      const pool = lvl.foods.filter(f => f !== state.igittFood);
-      if (pool.length === 0) return;
-      state.craving = pool[Math.floor(Math.random() * pool.length)];
-      state.cravingTimer = 10 + Math.random() * 5;
+      let pool = lvl.foods.filter(f => !state.igittFoods.includes(f));
+      if (pool.length === 0) pool = lvl.foods;
+      const alt = pool.filter(f => f !== state.craving);
+      const choices = alt.length > 0 ? alt : pool;
+      state.craving = choices[Math.floor(Math.random() * choices.length)];
+      const baseDur = lvl.cravingDuration || 10.5;
+      state.cravingMaxTimer = baseDur / (saveData.hardMode ? 1.15 : 1);
+      state.cravingTimer = state.cravingMaxTimer;
       syncFoodDockHighlights();
     }
 
     function pickNewIgitt() {
       const lvl = state.level;
       if (!lvl.picky) return;
-      // Don't make brei igitt if it's the only food
-      const blwPool = lvl.foods.filter(f => f !== 'brei');
-      const pool = blwPool.length > 0 ? blwPool : lvl.foods;
-      const next = pool[Math.floor(Math.random() * pool.length)];
-      state.igittFood = next;
-      state.igittTimer = 16;
-      if (state.craving === next) pickNewCraving();
+      const basePool = lvl.pickyBrei ? [...lvl.foods] : lvl.foods.filter(f => f !== 'brei');
+      const pool = basePool.length > 0 ? basePool : [...lvl.foods];
+      const count = Math.min(lvl.igittCount || 1, Math.max(1, pool.length - 1));
+
+      let picked = [];
+      if (count === 1 && pool.length > 1) {
+        const diffPool = pool.filter(f => !state.igittFoods.includes(f));
+        const src = diffPool.length > 0 ? diffPool : pool;
+        picked = [src[Math.floor(Math.random() * src.length)]];
+      } else {
+        const shuffled = [...pool];
+        for (let i = shuffled.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+        }
+        picked = shuffled.slice(0, count);
+      }
+
+      state.igittFoods = picked;
+      state.igittTimer = (lvl.igittInterval || 14) / (saveData.hardMode ? 1.1 : 1);
+      if (state.igittFoods.includes(state.craving)) pickNewCraving();
       syncFoodDockHighlights();
-      showToast(`😖 IGITT-Phase: Kein ${FOODS[next].emoji} ${FOODS[next].name}!`, '#dc2626');
+      const label = state.igittFoods.map(fid => `${FOODS[fid].emoji} ${FOODS[fid].name}`).join(' & ');
+      showToast(`😖 IGITT: Kein ${label}!`, '#dc2626');
       playSound('whine');
+    }
+
+    function advanceEndlessWave() {
+      const lvl = state.level;
+      state.wave++;
+      state.fullness = 0;
+      state.mood = Math.min(100, state.mood + 18);
+      state.score += Math.round(350 * (saveData.hardMode ? 1.5 : 1));
+
+      const breiColors = ['#ef4444', '#f97316', '#eab308', '#16a34a', '#a855f7', '#db2777'];
+      lvl.breiColor = breiColors[(state.wave - 1) % breiColors.length];
+
+      // Rotate 6-food menu from all 9 foods (always Brei + 5 BLW)
+      const allBlw = ['banane', 'brokkoli', 'avocado', 'nudeln', 'beeren', 'kaese', 'gurke', 'erdbeere'];
+      for (let i = allBlw.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [allBlw[i], allBlw[j]] = [allBlw[j], allBlw[i]];
+      }
+      lvl.foods = ['brei', ...allBlw.slice(0, 5)];
+
+      if (state.wave >= 2) {
+        if (!lvl.hotBrei) state.hotBreiTimer = 5;
+        lvl.hotBrei = true;
+        lvl.hotBreiInterval = 11;
+        lvl.pickyBrei = true;
+      }
+      if (state.wave >= 3) {
+        if (!lvl.sneezeInterval) state.sneezeTimer = 6;
+        lvl.sneezeInterval = 12;
+        if (!lvl.sippyCup) {
+          state.cup.active = true;
+          state.cup.state = 'idle';
+          state.cup.tipProgress = 0;
+          state.cup.timer = 6;
+        }
+        lvl.sippyCup = true;
+        lvl.cupInterval = 11;
+      }
+      if (state.wave >= 4) {
+        lvl.spoonGrabChance = 0.34;
+        lvl.igittCount = 2;
+        lvl.doubleThrow = true;
+      }
+      if (state.wave >= 5) {
+        if (!lvl.cat) state.cat.timer = 6;
+        lvl.cat = true;
+        lvl.catInterval = 10;
+        if (!lvl.bossSplatter) state.bossSplatterTimer = 6;
+        lvl.bossSplatter = true;
+        lvl.splatterInterval = 9;
+        lvl.strictCravings = true;
+      }
+
+      lvl.appetite = Math.min(1.85, 1.25 + (state.wave - 1) * 0.08);
+      lvl.moodDrain = Math.min(2.85, 1.65 + (state.wave - 1) * 0.12);
+      lvl.dogSpeed = Math.min(155, 115 + (state.wave - 1) * 6);
+
+      // Clear stale tray items when menu rotates
+      state.trayItems = [];
+      state.toddler.reachingItem = null;
+      state.toddler.reachProgress = 0;
+      state.lastFoodId = null;
+      state.sameFoodStreak = 0;
+      repositionTrayItems();
+      buildFoodDock();
+
+      if (!lvl.foods.includes(state.craving)) pickNewCraving();
+      state.igittFoods = state.igittFoods.filter(f => lvl.foods.includes(f));
+      if (state.igittFoods.length === 0 && lvl.picky) pickNewIgitt();
+      syncFoodDockHighlights();
+
+      playSound('win');
+      showToast(`🏆 Gang ${state.wave}! Neues Menü & höheres Tempo!`, '#16a34a');
     }
 
     // ==================== FEEDING & BLW ACTIONS ====================
     function placeBLWOnTray(foodId) {
+      if (state.trayCooldown > 0) return;
       if (state.trayItems.length >= 3) {
         showToast('Tablett ist voll!', '#d97706');
         return;
       }
+      state.trayCooldown = 0.35;
       // Find free slot 0, 1, 2
       const used = new Set(state.trayItems.map(i => i.slot));
       let slot = 0;
@@ -1325,7 +1943,7 @@
         if (!used.has(s)) { slot = s; break; }
       }
       const L = getLayout();
-      const x = L.trayLeft + L.trayW * (0.2 + slot * 0.3);
+      const x = getTraySlotX(L, slot);
       const y = L.trayTop + 14;
       state.trayItems.push({
         id: nextEntityId++,
@@ -1341,70 +1959,109 @@
     }
 
     function triggerFeedSuccess(foodId, sourceX, sourceY) {
+      if (foodId === 'brei') {
+        state.spoon.airplaneActiveTimer = 0;
+      }
+
       const f = FOODS[foodId];
-      const isIgitt = state.igittFood === foodId;
+      const foodColor = getFoodColor(foodId);
+      const isIgitt = state.igittFoods.includes(foodId);
       const isCraved = state.craving === foodId;
 
       if (isIgitt) {
-        // Rejected!
         state.mood = Math.max(0, state.mood - 18);
         state.cleanliness = Math.max(0, state.cleanliness - 10);
         state.combo = 0;
         state.toddler.mode = 'yuck';
         state.toddler.timer = 1.6;
-        addFaceSmudge(f.color);
-        addScreenSplatter(f.color);
+        addFaceSmudge(foodColor);
+        addScreenSplatter(foodColor);
         spawnPopup(sourceX, sourceY - 20, 'BÄH! IGITT! 😖', '#ef4444');
         playSound('splat');
         return;
       }
 
+      const lvl = state.level;
+      const isBored = (lvl.boredomLimit || 0) > 0
+        && lvl.foods.length > 1
+        && foodId === state.lastFoodId
+        && state.sameFoodStreak >= lvl.boredomLimit
+        && (!lvl.cravings || !isCraved);
+
+      if (foodId === state.lastFoodId) {
+        state.sameFoodStreak++;
+      } else {
+        state.lastFoodId = foodId;
+        state.sameFoodStreak = 1;
+      }
+
       let gain = f.fullness;
       let moodGain = f.mood;
       let pts = 100;
+      let popupText = '';
+      let popupColor = '#16a34a';
 
-      if (state.level.cravings) {
+      if (isBored) {
+        gain *= 0.35;
+        moodGain = -6;
+        pts = 30;
+        state.combo = 0;
+        popupText = 'Schon wieder?! 😒';
+        popupColor = '#f59e0b';
+      } else if (lvl.cravings) {
         if (isCraved) {
           gain *= 1.35;
-          moodGain += 8;
-          pts += 80;
+          moodGain += 6;
+          pts += 100;
           state.combo++;
-          spawnPopup(sourceX, sourceY - 28, `LECKER! +${pts}`, '#16a34a');
-          pickNewCraving();
+          popupColor = '#16a34a';
         } else {
-          gain *= 0.72;
-          pts += 40;
-          spawnPopup(sourceX, sourceY - 24, `Mmmh +${pts}`, '#22c55e');
+          gain *= 0.50;
+          moodGain = lvl.strictCravings ? -3 : 0;
+          pts = 40;
+          state.combo = 0;
+          popupText = 'Will was anderes! 😐';
+          popupColor = '#f59e0b';
         }
       } else {
         state.combo++;
-        spawnPopup(sourceX, sourceY - 24, `Mmmh! +${pts}`, '#16a34a');
       }
 
-      if (state.combo >= 3) {
+      if (!isBored && state.combo >= 3) {
         pts += 40;
+      }
+      pts = Math.round(pts * (saveData.hardMode ? 1.5 : 1));
+
+      if (!popupText) {
+        popupText = (lvl.cravings && isCraved) ? `LECKER! +${pts}` : `Mmmh! +${pts}`;
+      }
+      spawnPopup(sourceX, sourceY - 26, popupText, popupColor);
+
+      if (!isBored && state.combo >= 3) {
         spawnPopup(sourceX, sourceY - 48, `🔥 ${state.combo}x Kombo!`, '#f59e0b');
       }
 
+      gain /= (lvl.appetite || 1);
       state.fullness = Math.min(100, state.fullness + gain);
-      state.mood = Math.min(100, state.mood + moodGain);
+      state.mood = Math.max(0, Math.min(100, state.mood + moodGain));
       state.score += pts;
+
+      if (lvl.cravings && isCraved && !isBored) {
+        pickNewCraving();
+      } else {
+        syncFoodDockHighlights();
+      }
 
       state.toddler.mode = 'chewing';
       state.toddler.timer = 1.25;
       state.toddler.chewPhase = 0;
-      spawnParticles(sourceX, sourceY, f.color, 10);
-      playSound('chomp');
+      spawnParticles(sourceX, sourceY, foodColor, 10);
+      playSound(isBored ? 'whine' : 'chomp');
 
       // Check win / endless next wave
       if (state.fullness >= 100) {
-        if (state.level.endless) {
-          state.wave++;
-          state.fullness = 0;
-          state.mood = Math.min(100, state.mood + 25);
-          state.score += 350;
-          playSound('win');
-          showToast(`🏆 Gang ${state.wave}! Jetzt wird's schneller!`, '#16a34a');
+        if (lvl.endless) {
+          advanceEndlessWave();
         } else {
           showEndModal(true);
         }
@@ -1477,38 +2134,60 @@
       const L = getLayout();
 
       if (type === 'airplane') {
-        state.spoon.airplaneActiveTimer = 3.2;
-        state.toddler.mode = 'mouth_open';
-        state.toddler.timer = 3.2;
-        state.toddler.headAngle = 0;
+        state.spoon.airplaneActiveTimer = 2.4;
+        if (state.toddler.mode !== 'spoon_grab') {
+          state.toddler.mode = 'mouth_open';
+          state.toddler.timer = 2.4;
+          state.toddler.headAngle = 0;
+        }
         playSound('airplane');
         showToast('✈️ Brrrr! Flugzeug im Anflug!', '#0284c7');
         spawnPopup(L.cx, L.headY - L.headR - 8, 'Aaaah! ✈️', '#0284c7');
       } else if (type === 'water') {
-        state.mood = Math.min(100, state.mood + 24);
+        state.mood = Math.min(100, state.mood + 14);
         state.waterAnim = 1.0;
+        if (state.breiHot || state.spoon.isHot) {
+          state.breiHot = false;
+          state.spoon.isHot = false;
+          state.spoon.coolProgress = 0;
+          syncFoodDockHighlights();
+        }
         if (state.toddler.mode === 'yuck' || state.toddler.mode === 'head_turned') {
           state.toddler.mode = 'mouth_open';
-          state.toddler.timer = 2.2;
+          state.toddler.timer = 2.0;
         }
         playSound('sip');
-        spawnPopup(L.cx, L.headY - 10, '🥤 +24% Laune!', '#0ea5e9');
+        spawnPopup(L.cx, L.headY - 10, '🥤 +14% Laune!', '#0ea5e9');
       } else if (type === 'rattle') {
-        state.rattleAnim = 4.0;
+        state.rattleAnim = 3.0;
+        if (state.toddler.mode === 'spoon_grab') {
+          state.spoon.loaded = false;
+          state.spoon.active = false;
+          state.spoon.isHot = false;
+          state.toddler.grabResistance = 0;
+        }
         state.toddler.mode = 'distracted';
-        state.toddler.timer = 4.0;
+        state.toddler.timer = 3.0;
         state.toddler.headAngle = 0;
-        state.mood = Math.min(100, state.mood + 10);
+        state.mood = Math.min(100, state.mood + 6);
         playSound('rattle');
         setTimeout(() => playSound('giggle'), 180);
         showToast('🧸 Abgelenkt! Kein Schlagen & Werfen!', '#7c3aed');
       } else if (type === 'wipe') {
-        const hadMess = state.splatters.length > 0 || state.toddler.faceSmudges.length > 0;
+        const removedCount = state.splatters.length + (state.toddler.faceSmudges.length > 0 ? 1 : 0);
         state.splatters = [];
         state.toddler.faceSmudges = [];
-        if (hadMess) {
-          state.cleanliness = Math.min(100, state.cleanliness + 14);
-          spawnPopup(L.cx, L.headY, '✨ Blitzblank!', '#10b981');
+        if (state.toddler.mode === 'sneeze_windup') {
+          state.toddler.mode = 'mouth_open';
+          state.toddler.timer = 2.0;
+          state.mood = Math.min(100, state.mood + 5);
+          const sPts = Math.round(80 * (saveData.hardMode ? 1.5 : 1));
+          state.score += sPts;
+          spawnPopup(L.cx, L.headY - L.headR, `Gesundheit! 🧻 +${sPts}`, '#10b981');
+        } else if (removedCount > 0) {
+          const cleanGain = Math.min(7, removedCount * 2.5);
+          state.cleanliness = Math.min(100, state.cleanliness + cleanGain);
+          spawnPopup(L.cx, L.headY, '✨ Sauber gewischt!', '#10b981');
         } else {
           spawnPopup(L.cx, L.headY, '✨ Alles sauber!', '#10b981');
         }
@@ -1529,6 +2208,23 @@
       };
     }
 
+    function releaseGrabbedSpoon(L) {
+      const T = state.toddler;
+      T.mode = 'mouth_open';
+      T.timer = 1.8;
+      T.grabResistance = 0;
+      T.grabTugOffset = 0;
+      state.spoon.active = false;
+      state.spoon.loaded = false;
+      state.spoon.isHot = false;
+      state.spoon.slappedCooldown = 0.6;
+      const gPts = Math.round(70 * (saveData.hardMode ? 1.5 : 1));
+      state.score += gPts;
+      state.mood = Math.min(100, state.mood + 4);
+      spawnPopup(L.mouthX, L.mouthY - 26, `Befreit! 🥄 +${gPts}`, '#10b981');
+      playSound('catch');
+    }
+
     function startSpoonFromEvent(e) {
       const pos = getCanvasPos(e);
       const isTouch = e.pointerType === 'touch';
@@ -1539,36 +2235,117 @@
       state.spoon.y = pos.y - (isTouch ? 44 : 0);
       state.spoon.trail = [{ x: state.spoon.x, y: state.spoon.y }];
       state.spoon.airplaneCharge = 0;
+      state.spoon.slapRolled = false;
+      state.spoon.isHot = state.breiHot;
+      state.spoon.coolProgress = 0;
       playSound('scoop');
     }
 
-    // Handle pointerdown on canvas: catch falling BLW OR wipe splatters OR resume spoon
+    // Handle pointerdown on canvas in strict priority order
     canvas.addEventListener('pointerdown', (e) => {
       if (!state.running || state.paused) return;
       e.preventDefault();
       ensureAudio();
       const pos = getCanvasPos(e);
+      const L = getLayout();
+      const T = state.toddler;
 
-      // 1. Check catching a falling BLW item (generous mobile hitbox!)
-      for (let i = state.fallingItems.length - 1; i >= 0; i--) {
-        const it = state.fallingItems[i];
-        const dist = Math.hypot(pos.x - it.x, pos.y - it.y);
-        if (dist <= it.radius + 34) {
-          state.fallingItems.splice(i, 1);
-          state.score += 65;
-          state.mood = Math.min(100, state.mood + 3);
-          spawnPopup(it.x, it.y - 10, 'GERETTET! +65 🙌', '#10b981');
-          spawnParticles(it.x, it.y, FOODS[it.foodId].color, 8);
-          playSound('catch');
-          // Put it back on tray if space
-          if (state.trayItems.length < 3) {
-            placeBLWOnTray(it.foodId);
+      // 1. Rescue grabbed spoon ("Ich selber!")
+      if (T.mode === 'spoon_grab') {
+        const distHand = Math.hypot(pos.x - T.grabbedSpoonX, pos.y - T.grabbedSpoonY);
+        const distMouth = Math.hypot(pos.x - L.mouthX, pos.y - L.mouthY);
+        if (distHand <= 72 || distMouth <= 72) {
+          T.grabResistance -= 38;
+          T.grabTugOffset = (Math.random() - 0.5) * 14;
+          state.spoon.active = true;
+          state.spoon.x = pos.x;
+          state.spoon.y = pos.y;
+          playSound('grab');
+          if (T.grabResistance <= 0) {
+            releaseGrabbedSpoon(L);
           }
           return;
         }
       }
 
-      // 2. Check tapping/wiping a splatter directly
+      // 2. Check catching a falling BLW item
+      const catchRadius = state.fallingItems.length > 0 ? (saveData.hardMode ? 19 : 24) : 0;
+      for (let i = state.fallingItems.length - 1; i >= 0; i--) {
+        const it = state.fallingItems[i];
+        const dist = Math.hypot(pos.x - it.x, pos.y - it.y);
+        if (dist <= it.radius + catchRadius) {
+          state.fallingItems.splice(i, 1);
+          const cPts = Math.round(65 * (saveData.hardMode ? 1.5 : 1));
+          state.score += cPts;
+          state.mood = Math.min(100, state.mood + 1);
+          spawnPopup(it.x, it.y - 10, `GERETTET! +${cPts} 🙌`, '#10b981');
+          spawnParticles(it.x, it.y, getFoodColor(it.foodId), 8);
+          playSound('catch');
+          return;
+        }
+      }
+
+      // 3. Tap toddler head/nose during sneeze_windup
+      if (T.mode === 'sneeze_windup') {
+        if (Math.hypot(pos.x - L.cx, pos.y - L.headY) <= L.headR * 1.25) {
+          T.mode = 'mouth_open';
+          T.timer = 2.0;
+          state.mood = Math.min(100, state.mood + 5);
+          const sPts = Math.round(80 * (saveData.hardMode ? 1.5 : 1));
+          state.score += sPts;
+          spawnPopup(L.cx, L.headY - L.headR, `Gesundheit! 🧻 +${sPts}`, '#10b981');
+          playSound('wipe');
+          return;
+        }
+      }
+
+      // 4. Tap tipping sippy cup
+      if (state.cup.active && state.cup.state === 'tipping') {
+        if (Math.hypot(pos.x - state.cup.x, pos.y - state.cup.y) <= 46) {
+          state.cup.state = 'idle';
+          state.cup.tipProgress = 0;
+          state.cup.rot = 0;
+          state.cup.timer = (state.level.cupInterval || 10.5) / getDiffMult();
+          const bPts = Math.round(75 * (saveData.hardMode ? 1.5 : 1));
+          state.score += bPts;
+          state.mood = Math.min(100, state.mood + 4);
+          spawnPopup(state.cup.x - 10, state.cup.y - 26, `Becher gerettet! 🥤 +${bPts}`, '#0ea5e9');
+          playSound('catch');
+          return;
+        }
+      }
+
+      // 5. Shoo Katze Minka on tray edge
+      if (state.cat.active) {
+        if (Math.hypot(pos.x - state.cat.x, pos.y - state.cat.y) <= 48) {
+          state.cat.active = false;
+          state.cat.progress = 0;
+          state.cat.timer = (state.level.catInterval || 10) / getDiffMult();
+          const mPts = Math.round(70 * (saveData.hardMode ? 1.5 : 1));
+          state.score += mPts;
+          state.mood = Math.min(100, state.mood + 4);
+          spawnPopup(state.cat.x + 18, state.cat.y - 24, `Ksch, Minka! 🐱 +${mPts}`, '#10b981');
+          playSound('catch');
+          return;
+        }
+      }
+
+      // 6. Remove IGITT piece from tray safely
+      for (let i = state.trayItems.length - 1; i >= 0; i--) {
+        const item = state.trayItems[i];
+        if (state.igittFoods.includes(item.foodId) && Math.hypot(pos.x - item.x, pos.y - item.y) <= 34) {
+          state.trayItems.splice(i, 1);
+          if (T.reachingItem === item) {
+            T.reachingItem = null;
+            T.reachProgress = 0;
+          }
+          spawnPopup(item.x, item.y - 16, 'Weggeworfen! 👍', '#64748b');
+          playSound('wipe');
+          return;
+        }
+      }
+
+      // 7. Check tapping/wiping a splatter directly
       for (let i = state.splatters.length - 1; i >= 0; i--) {
         const sp = state.splatters[i];
         if (Math.hypot(pos.x - sp.x, pos.y - sp.y) <= sp.r + 22) {
@@ -1588,6 +2365,25 @@
     window.addEventListener('pointermove', (e) => {
       if (!state.running || state.paused) return;
       const pos = getCanvasPos(e);
+      const L = getLayout();
+      const T = state.toddler;
+
+      // Wiggling to free grabbed spoon
+      if (T.mode === 'spoon_grab' && (state.spoon.active || e.buttons > 0)) {
+        const dx = pos.x - state.spoon.x;
+        const dy = pos.y - state.spoon.y;
+        const dist = Math.hypot(dx, dy);
+        state.spoon.x = pos.x;
+        state.spoon.y = pos.y;
+        if (dist > 2) {
+          T.grabResistance -= dist * 0.48;
+          T.grabTugOffset = Math.max(-14, Math.min(14, dx * 0.45));
+          if (T.grabResistance <= 0) {
+            releaseGrabbedSpoon(L);
+          }
+        }
+        return;
+      }
 
       // Swipe-wipe splatters if finger drags over them without spoon
       if (!state.spoon.active && e.buttons > 0) {
@@ -1622,15 +2418,28 @@
       state.spoon.trail.push({ x: nx, y: ny });
       if (state.spoon.trail.length > 16) state.spoon.trail.shift();
 
+      // Cool down hot Brei by waving in the air above tray
+      if (state.spoon.loaded && state.spoon.isHot && ny < L.trayTop + 12 && dist > 3) {
+        state.spoon.coolProgress += dist / 165;
+        if (state.spoon.coolProgress >= 1) {
+          state.spoon.isHot = false;
+          state.breiHot = false;
+          state.spoon.coolProgress = 0;
+          spawnParticles(nx, ny, '#38bdf8', 10);
+          playSound('cool');
+          spawnPopup(nx, ny - 20, '💨 Abgekühlt!', '#0ea5e9');
+          syncFoodDockHighlights();
+        }
+      }
+
       // Detect playful airplane swoop (curvy/fast motion above tray)
-      const L = getLayout();
       if (state.spoon.loaded && ny < L.trayTop && dist > 6) {
         state.spoon.airplaneCharge = Math.min(100, state.spoon.airplaneCharge + dist * 0.28);
         if (state.spoon.airplaneCharge >= 100 && state.toddler.mode === 'head_turned') {
           state.spoon.airplaneCharge = 0;
-          state.spoon.airplaneActiveTimer = 2.6;
+          state.spoon.airplaneActiveTimer = 2.4;
           state.toddler.mode = 'mouth_open';
-          state.toddler.timer = 2.6;
+          state.toddler.timer = 2.4;
           state.toddler.headAngle = 0;
           playSound('airplane');
           spawnPopup(L.cx, L.headY - L.headR, '✈️ Flugzeug klappt!', '#0284c7');
@@ -1639,16 +2448,26 @@
     }, { passive: true });
 
     window.addEventListener('pointerup', () => {
+      if (state.toddler.mode === 'spoon_grab') {
+        state.spoon.active = false;
+        return;
+      }
       if (state.spoon.active) {
         state.spoon.active = false;
         state.spoon.loaded = false;
+        state.spoon.isHot = false;
         state.spoon.trail = [];
         state.spoon.airplaneCharge = 0;
       }
     });
     window.addEventListener('pointercancel', () => {
+      if (state.toddler.mode === 'spoon_grab') {
+        state.spoon.active = false;
+        return;
+      }
       state.spoon.active = false;
       state.spoon.loaded = false;
+      state.spoon.isHot = false;
     });
 
     // ==================== MAIN GAME LOOP ====================
@@ -1673,8 +2492,10 @@
 
     function update(dt) {
       const lvl = state.level;
-      const speedMult = lvl.endless ? (1 + (state.wave - 1) * 0.14) : 1;
+      const diffMult = getDiffMult();
+      const speedMult = (lvl.endless ? (1 + (state.wave - 1) * 0.13) : 1) * diffMult;
       const L = getLayout();
+      const T = state.toddler;
 
       // 1. Timer & Mood Drain
       if (!lvl.endless) {
@@ -1687,7 +2508,7 @@
         }
       }
 
-      const extraDrain = state.splatters.length * 0.22;
+      const extraDrain = state.splatters.length * 0.55;
       state.mood -= (lvl.moodDrain * speedMult + extraDrain) * dt;
       if (state.mood <= 0) {
         state.mood = 0;
@@ -1697,6 +2518,7 @@
       }
 
       // 2. Cooldowns & Animations
+      if (state.trayCooldown > 0) state.trayCooldown = Math.max(0, state.trayCooldown - dt);
       Object.keys(state.cooldowns).forEach(k => {
         if (state.cooldowns[k] > 0) state.cooldowns[k] = Math.max(0, state.cooldowns[k] - dt);
       });
@@ -1704,23 +2526,58 @@
       if (state.waterAnim > 0) state.waterAnim = Math.max(0, state.waterAnim - dt);
       if (state.spoon.airplaneActiveTimer > 0) state.spoon.airplaneActiveTimer = Math.max(0, state.spoon.airplaneActiveTimer - dt);
       if (state.spoon.slappedCooldown > 0) state.spoon.slappedCooldown = Math.max(0, state.spoon.slappedCooldown - dt);
+      T.grabTugOffset *= Math.max(0, 1 - dt * 10);
 
-      // 3. Craving & Picky Timers
+      // 3. Craving Impatience & Picky Timers
       if (lvl.cravings) {
         state.cravingTimer -= dt;
-        if (state.cravingTimer <= 0) pickNewCraving();
+        if (state.cravingTimer <= 0) {
+          state.mood = Math.max(0, state.mood - (lvl.cravingPenalty || 9));
+          state.combo = 0;
+          playSound('whine');
+          spawnPopup(L.cx, L.headY - L.headR, 'Dauert zu lang! 😤', '#ef4444');
+          pickNewCraving();
+        }
       }
       if (lvl.picky) {
         state.igittTimer -= dt;
         if (state.igittTimer <= 0) pickNewIgitt();
       }
 
-      // 4. Boss Periodic Splatter
+      // 4. Hot Brei, Sneeze Alarm & Boss Periodic Splatter
+      if (lvl.hotBrei) {
+        state.hotBreiTimer -= dt * speedMult;
+        if (state.hotBreiTimer <= 0) {
+          state.hotBreiTimer = (lvl.hotBreiInterval || 10) + (Math.random() - 0.5) * 4;
+          if (!state.breiHot) {
+            state.breiHot = true;
+            syncFoodDockHighlights();
+            showToast('🔥 Brei ist heiß! Löffel in der Luft wedeln!', '#ea580c');
+          }
+        }
+      }
+
+      if (lvl.sneezeInterval) {
+        state.sneezeTimer -= dt * speedMult;
+        if (state.sneezeTimer <= 0) {
+          if (T.mode === 'mouth_open' || T.mode === 'curious' || T.mode === 'head_turned') {
+            state.sneezeTimer = lvl.sneezeInterval + (Math.random() - 0.5) * 3;
+            T.mode = 'sneeze_windup';
+            T.timer = 1.15 / (saveData.hardMode ? 1.12 : 1);
+            T.headAngle = 0;
+            playSound('sneezeWarn');
+            showToast('🤧 Hatschi im Anflug! Nase antippen!', '#ea580c');
+          } else {
+            state.sneezeTimer = 1.0;
+          }
+        }
+      }
+
       if (lvl.bossSplatter) {
         state.bossSplatterTimer -= dt * speedMult;
         if (state.bossSplatterTimer <= 0) {
-          state.bossSplatterTimer = 10 + Math.random() * 5;
-          if (state.toddler.mode !== 'distracted') {
+          state.bossSplatterTimer = (lvl.splatterInterval || 9) + Math.random() * 3.5;
+          if (T.mode !== 'distracted') {
             addScreenSplatter(lvl.breiColor);
             addFaceSmudge(lvl.breiColor);
             state.cleanliness = Math.max(0, state.cleanliness - 6);
@@ -1730,15 +2587,120 @@
         }
       }
 
+      // 4b. Sippy Cup (Wackel-Becher)
+      if (state.cup.active) {
+        const C = state.cup;
+        if (C.state === 'idle') {
+          C.x = L.trayLeft + L.trayW - 22;
+          C.y = L.trayTop + 4;
+          C.rot = 0;
+          C.timer -= dt * speedMult;
+          if (C.timer <= 0) {
+            if (T.mode !== 'distracted') {
+              C.state = 'tipping';
+              C.tipProgress = 0;
+              playSound('cupWarn');
+              showToast('🥤 Becher kippt! Schnell antippen!', '#0284c7');
+            } else {
+              C.timer = 1.5;
+            }
+          }
+        } else if (C.state === 'tipping') {
+          C.x = L.trayLeft + L.trayW - 22;
+          C.y = L.trayTop + 4;
+          C.tipProgress += dt / (2.2 / diffMult);
+          C.rot = C.tipProgress * 0.78;
+          if (C.tipProgress >= 1) {
+            C.state = 'falling';
+            C.fallY = C.y;
+            C.fallVy = 40;
+          }
+        } else if (C.state === 'falling') {
+          C.fallVy += 520 * dt;
+          C.fallY += C.fallVy * dt;
+          C.rot = Math.min(2.2, C.rot + dt * 3.2);
+          if (C.fallY >= L.floorY - 10) {
+            C.state = 'idle';
+            C.tipProgress = 0;
+            C.rot = 0;
+            C.timer = (lvl.cupInterval || 10.5) + 2.5;
+            C.y = L.trayTop + 4;
+            state.cleanliness = Math.max(0, state.cleanliness - 14);
+            state.mood = Math.max(0, state.mood - 10);
+            state.combo = 0;
+            addScreenSplatter('#38bdf8');
+            spawnParticles(C.x, L.floorY, '#38bdf8', 12);
+            playSound('splat');
+            spawnPopup(C.x - 16, L.floorY - 32, 'Ausgelaufen! 💦', '#0284c7');
+          }
+        }
+      }
+
+      // 4c. Katze Minka
+      if (lvl.cat) {
+        const K = state.cat;
+        if (!K.active) {
+          K.timer -= dt * speedMult;
+          if (K.timer <= 0) {
+            K.active = true;
+            K.progress = 0;
+            K.x = L.trayLeft + 8;
+            K.y = L.trayTop + 4;
+            playSound('meow');
+            showToast('🐱 Minka schleicht ans Tablett! Antippen!', '#f97316');
+          }
+        } else {
+          K.progress += dt / (2.4 / diffMult);
+          K.x = L.trayLeft + 8 + K.progress * 28;
+          K.y = L.trayTop + 4;
+          if (K.progress >= 1) {
+            K.active = false;
+            K.progress = 0;
+            K.timer = lvl.catInterval || 10;
+            if (state.trayItems.length > 0) {
+              const stolen = state.trayItems.shift();
+              if (T.reachingItem === stolen) {
+                T.reachingItem = null;
+                T.reachProgress = 0;
+              }
+              const targetX = lvl.dog ? state.dog.x : L.cx;
+              const dx = targetX - stolen.x;
+              state.fallingItems.push({
+                id: nextEntityId++,
+                foodId: stolen.foodId,
+                x: stolen.x,
+                y: stolen.y,
+                vx: Math.max(-130, Math.min(130, dx * 0.9)),
+                vy: -115,
+                rot: 0,
+                vrot: -4.5,
+                radius: 22
+              });
+              playSound('meow');
+              spawnPopup(L.trayLeft + 44, L.trayTop - 16, 'Minka klaut! 🐾', '#ef4444');
+            } else {
+              state.mood = Math.max(0, state.mood - 9);
+              state.cleanliness = Math.max(0, state.cleanliness - 6);
+              state.combo = 0;
+              playSound('meow');
+              spawnPopup(L.trayLeft + 44, L.trayTop - 16, 'Miau! Kratzer! 🐱', '#ef4444');
+            }
+          }
+        }
+      }
+
       // 5. Toddler State Machine
-      const T = state.toddler;
       T.blinkTimer -= dt;
       if (T.blinkTimer <= 0) {
         T.blinking = !T.blinking;
         T.blinkTimer = T.blinking ? 0.13 : (2.0 + Math.random() * 2.5);
       }
 
-      T.timer -= dt * speedMult;
+      const timerRate = (T.mode === 'sneeze_windup' || T.mode === 'spoon_grab' || T.mode === 'slap_windup' || T.mode === 'grab_windup')
+        ? 1
+        : speedMult;
+      T.timer -= dt * timerRate;
+
       if (T.mode === 'chewing') {
         T.chewPhase += dt * 12;
         T.mouthOpenness += (0.15 - T.mouthOpenness) * Math.min(1, dt * 10);
@@ -1750,8 +2712,14 @@
         T.mouthOpenness += (0 - T.mouthOpenness) * Math.min(1, dt * 10);
         const targetAng = T.slapSide * 0.72;
         T.headAngle += (targetAng - T.headAngle) * Math.min(1, dt * 6);
-      } else if (T.mode === 'slap_windup') {
+      } else if (T.mode === 'slap_windup' || T.mode === 'grab_windup') {
         T.mouthOpenness += (0.1 - T.mouthOpenness) * Math.min(1, dt * 8);
+      } else if (T.mode === 'spoon_grab') {
+        T.mouthOpenness += (0.15 - T.mouthOpenness) * Math.min(1, dt * 8);
+        T.headAngle += (0 - T.headAngle) * Math.min(1, dt * 8);
+      } else if (T.mode === 'sneezing') {
+        T.mouthOpenness += (0.9 - T.mouthOpenness) * Math.min(1, dt * 14);
+        T.headAngle += (0 - T.headAngle) * Math.min(1, dt * 10);
       } else if (T.mode === 'slapping') {
         // Check if spoon gets hit!
         if (state.spoon.active && state.spoon.loaded && state.spoon.slappedCooldown <= 0) {
@@ -1759,6 +2727,7 @@
           if (dist < L.headR * 1.15) {
             state.spoon.loaded = false;
             state.spoon.active = false;
+            state.spoon.isHot = false;
             state.spoon.slappedCooldown = 1.0;
             state.cleanliness = Math.max(0, state.cleanliness - 12);
             state.mood = Math.max(0, state.mood - 6);
@@ -1778,42 +2747,139 @@
         if (T.mode === 'slap_windup') {
           T.mode = 'slapping';
           T.timer = 0.35;
+        } else if (T.mode === 'grab_windup') {
+          if (state.spoon.active && state.spoon.loaded && Math.hypot(state.spoon.x - L.mouthX, state.spoon.y - L.mouthY) < L.headR * 1.15) {
+            T.mode = 'spoon_grab';
+            T.timer = 2.1;
+            T.grabResistance = 100;
+            T.grabbedSpoonX = L.mouthX + T.slapSide * 26;
+            T.grabbedSpoonY = L.mouthY + 12;
+            T.grabTugOffset = 0;
+            playSound('grab');
+          } else {
+            T.mode = 'mouth_open';
+            T.timer = 1.6;
+          }
+        } else if (T.mode === 'spoon_grab') {
+          state.spoon.loaded = false;
+          state.spoon.active = false;
+          state.spoon.isHot = false;
+          state.cleanliness = Math.max(0, state.cleanliness - 14);
+          state.mood = Math.max(0, state.mood - 9);
+          state.combo = 0;
+          addFaceSmudge(lvl.breiColor);
+          addScreenSplatter(lvl.breiColor);
+          playSound('splat');
+          spawnPopup(L.mouthX, L.mouthY - 25, 'MEINS! 💥', '#ef4444');
+          T.mode = 'mouth_open';
+          T.timer = 1.8;
+          T.grabResistance = 0;
+          T.grabTugOffset = 0;
+        } else if (T.mode === 'sneeze_windup') {
+          T.mode = 'sneezing';
+          T.timer = 0.6;
+          addScreenSplatter(lvl.breiColor);
+          addScreenSplatter(lvl.breiColor);
+          addFaceSmudge(lvl.breiColor);
+          state.cleanliness = Math.max(0, state.cleanliness - 10);
+          state.mood = Math.max(0, state.mood - 7);
+          state.combo = 0;
+          playSound('sneeze');
+          spawnPopup(L.cx, L.headY - L.headR, 'HATSCHI! 🤧💦', '#ef4444');
+          // Launch all current tray items!
+          while (state.trayItems.length > 0) {
+            const it = state.trayItems.shift();
+            const throwDir = it.x < L.cx ? -1 : 1;
+            state.fallingItems.push({
+              id: nextEntityId++,
+              foodId: it.foodId,
+              x: it.x,
+              y: it.y,
+              vx: throwDir * (45 + Math.random() * 55),
+              vy: -140 - Math.random() * 40,
+              rot: 0,
+              vrot: throwDir * 5,
+              radius: 22
+            });
+          }
+          T.reachingItem = null;
+          T.reachProgress = 0;
         } else {
           // Pick next state
           const r = Math.random();
           if (r < lvl.headTurnChance) {
             T.mode = 'head_turned';
             T.slapSide = Math.random() < 0.5 ? -1 : 1;
-            T.timer = 2.2 + Math.random() * 1.5;
+            T.timer = 2.1 + Math.random() * 1.4;
           } else {
             T.mode = 'mouth_open';
-            T.timer = 2.5 + Math.random() * 1.8;
+            T.timer = 2.4 + Math.random() * 1.6;
           }
         }
       }
 
       // 6. Spoon -> Mouth Feeding Collision
-      if (state.spoon.active && state.spoon.loaded) {
+      if (state.spoon.active && state.spoon.loaded && T.mode !== 'spoon_grab') {
         const distToMouth = Math.hypot(state.spoon.x - L.mouthX, state.spoon.y - L.mouthY);
 
-        // Trigger slap windup if spoon approaches in levels with slaps
-        if (lvl.slapChance > 0 && distToMouth < L.headR * 1.45 && T.mode === 'mouth_open' && state.spoon.airplaneActiveTimer <= 0) {
-          if (Math.random() < lvl.slapChance * dt * 2.4) {
+        if (distToMouth > L.headR * 1.9) {
+          state.spoon.slapRolled = false;
+        }
+
+        // Single per-approach roll for slap or spoon grab (no fast-drag bypass!)
+        const totalResist = (lvl.slapChance || 0) + (lvl.spoonGrabChance || 0);
+        if (totalResist > 0 && distToMouth < L.headR * 1.65 && !state.spoon.slapRolled && T.mode === 'mouth_open' && state.spoon.airplaneActiveTimer <= 0) {
+          state.spoon.slapRolled = true;
+          const roll = Math.random();
+          if (roll < (lvl.spoonGrabChance || 0)) {
+            T.mode = 'grab_windup';
+            T.slapSide = state.spoon.x < L.cx ? -1 : 1;
+            T.timer = 0.55 / (saveData.hardMode ? 1.12 : 1);
+            playSound('grab');
+          } else if (roll < totalResist) {
             T.mode = 'slap_windup';
             T.slapSide = state.spoon.x < L.cx ? -1 : 1;
-            T.timer = 0.62; // Fair telegraph window!
+            T.timer = (lvl.slapWindup || 0.55) / (saveData.hardMode ? 1.12 : 1);
+            playSound('slapWarn');
           }
         }
 
-        if (distToMouth < L.headR * 0.48) {
+        // Punish ramming through windup telegraphs
+        if (T.mode === 'slap_windup' && distToMouth < L.headR * 0.55) {
+          T.mode = 'slapping';
+          T.timer = 0.35;
+        } else if (T.mode === 'grab_windup' && distToMouth < L.headR * 0.55) {
+          T.mode = 'spoon_grab';
+          T.timer = 2.1;
+          T.grabResistance = 100;
+          T.grabbedSpoonX = L.mouthX + T.slapSide * 26;
+          T.grabbedSpoonY = L.mouthY + 12;
+          T.grabTugOffset = 0;
+          playSound('grab');
+        } else if (distToMouth < L.headR * 0.48) {
           if (T.mode === 'mouth_open' || T.mode === 'distracted' || T.mode === 'curious') {
-            state.spoon.loaded = false;
-            state.spoon.active = false;
-            triggerFeedSuccess('brei', L.mouthX, L.mouthY);
+            if (state.spoon.isHot) {
+              state.spoon.loaded = false;
+              state.spoon.active = false;
+              state.spoon.isHot = false;
+              state.mood = Math.max(0, state.mood - 14);
+              state.cleanliness = Math.max(0, state.cleanliness - 8);
+              state.combo = 0;
+              T.mode = 'yuck';
+              T.timer = 1.6;
+              addFaceSmudge(lvl.breiColor);
+              playSound('splat');
+              spawnPopup(L.mouthX, L.mouthY - 22, 'HEISS! 🔥😫', '#ef4444');
+            } else {
+              state.spoon.loaded = false;
+              state.spoon.active = false;
+              triggerFeedSuccess('brei', L.mouthX, L.mouthY);
+            }
           } else if (T.mode === 'head_turned') {
             // Bumped cheek!
             state.spoon.loaded = false;
             state.spoon.active = false;
+            state.spoon.isHot = false;
             state.cleanliness = Math.max(0, state.cleanliness - 7);
             state.mood = Math.max(0, state.mood - 5);
             addFaceSmudge(lvl.breiColor);
@@ -1828,22 +2894,20 @@
         item.scale = Math.min(1, item.scale + dt * 5);
       });
 
-      if (!T.reachingItem && state.trayItems.length > 0 && T.mode !== 'chewing' && T.mode !== 'slap_windup' && T.mode !== 'slapping') {
-        // Pick an item on the tray
+      const busyModes = new Set(['chewing', 'slap_windup', 'slapping', 'grab_windup', 'spoon_grab', 'sneeze_windup', 'sneezing', 'yuck', 'head_turned']);
+      if (!T.reachingItem && state.trayItems.length > 0 && !busyModes.has(T.mode)) {
         const chosen = state.trayItems[0];
         T.reachingItem = chosen;
         T.reachProgress = 0;
-        // Decide if toddler throws it (Gravity Test!)
-        const isIgitt = state.igittFood === chosen.foodId;
+        const isIgitt = state.igittFoods.includes(chosen.foodId);
         const canThrow = T.mode !== 'distracted' && (isIgitt || Math.random() < lvl.throwChance);
         T.willThrow = canThrow;
       }
 
       if (T.reachingItem) {
-        // Verify item still exists
         const idx = state.trayItems.indexOf(T.reachingItem);
-        if (idx === -1) {
-          T.reachingItem = null;
+        if (idx === -1 || busyModes.has(T.mode)) {
+          if (idx === -1) T.reachingItem = null;
         } else {
           T.reachProgress += dt * (0.95 * speedMult);
           if (T.willThrow && T.reachProgress > 0.55) {
@@ -1856,14 +2920,13 @@
             T.reachProgress = 0;
 
             if (T.willThrow) {
-              // Launch BLW piece off the tray!
               const throwDir = (Math.random() < 0.5 ? -1 : 1);
               state.fallingItems.push({
                 id: nextEntityId++,
                 foodId: item.foodId,
                 x: item.x,
                 y: item.y,
-                vx: throwDir * (42 + Math.random() * 55),
+                vx: throwDir * (48 + Math.random() * 60),
                 vy: -135 - Math.random() * 45,
                 rot: 0,
                 vrot: throwDir * 4.5,
@@ -1871,27 +2934,56 @@
               });
               playSound('throw');
               spawnPopup(item.x, item.y - 24, 'SCHWERKRAFT! 😈', '#f97316');
+
+              // Optional doubleThrow in later levels!
+              if (lvl.doubleThrow && state.trayItems.length > 0 && Math.random() < 0.35) {
+                const extra = state.trayItems.shift();
+                const d2 = -throwDir;
+                state.fallingItems.push({
+                  id: nextEntityId++,
+                  foodId: extra.foodId,
+                  x: extra.x,
+                  y: extra.y,
+                  vx: d2 * (46 + Math.random() * 55),
+                  vy: -120 - Math.random() * 35,
+                  rot: 0,
+                  vrot: d2 * 4.5,
+                  radius: 22
+                });
+                spawnPopup(extra.x, extra.y - 36, 'DOPPEL-WURF! 😈', '#ef4444');
+              }
             } else {
-              // Happily eats BLW!
               triggerFeedSuccess(item.foodId, L.mouthX, L.mouthY);
             }
           }
         }
       }
 
-      // 8. Falling BLW Physics + Dog
+      // 8. Falling BLW Physics + Smart Dog Bello
       if (lvl.dog) {
         const D = state.dog;
-        D.x += D.dir * D.speed * speedMult * dt;
+        let dogSpd = (lvl.dogSpeed || 105) * speedMult;
+        if (state.fallingItems.length > 0) {
+          let target = state.fallingItems[0];
+          for (let i = 1; i < state.fallingItems.length; i++) {
+            if (state.fallingItems[i].y > target.y) target = state.fallingItems[i];
+          }
+          if (Math.abs(target.x - D.x) > 8) {
+            D.dir = target.x > D.x ? 1 : -1;
+          }
+          dogSpd *= 1.45;
+        }
+        D.x += D.dir * dogSpd * dt;
         if (D.x < 46) { D.x = 46; D.dir = 1; }
         if (D.x > cw - 46) { D.x = cw - 46; D.dir = -1; }
         if (D.jumpY > 0) D.jumpY = Math.max(0, D.jumpY - dt * 110);
         if (D.barkTimer > 0) D.barkTimer = Math.max(0, D.barkTimer - dt);
       }
 
+      const grav = (lvl.gravity || 315) * (saveData.hardMode ? 1.15 : 1);
       for (let i = state.fallingItems.length - 1; i >= 0; i--) {
         const it = state.fallingItems[i];
-        it.vy += 265 * dt; // Gentle, fair mobile gravity!
+        it.vy += grav * dt;
         it.x += it.vx * dt;
         it.y += it.vy * dt;
         it.rot += it.vrot * dt;
@@ -1905,8 +2997,8 @@
           state.fallingItems.splice(i, 1);
           state.dog.jumpY = 26;
           state.dog.barkTimer = 0.8;
-          state.cleanliness = Math.max(0, state.cleanliness - 9);
-          state.mood = Math.max(0, state.mood - 6);
+          state.cleanliness = Math.max(0, state.cleanliness - 11);
+          state.mood = Math.max(0, state.mood - 10);
           state.combo = 0;
           playSound('bark');
           spawnPopup(state.dog.x, L.floorY - 56, 'WUFF! Bello schnappt! 🐶', '#ef4444');
@@ -1916,10 +3008,11 @@
         // Hit floor
         if (it.y >= L.floorY) {
           state.fallingItems.splice(i, 1);
-          state.cleanliness = Math.max(0, state.cleanliness - 8);
+          state.cleanliness = Math.max(0, state.cleanliness - 9);
+          state.mood = Math.max(0, state.mood - 5);
           state.combo = 0;
           playSound('splat');
-          spawnParticles(it.x, L.floorY, FOODS[it.foodId].color, 7);
+          spawnParticles(it.x, L.floorY, getFoodColor(it.foodId), 7);
           spawnPopup(it.x, L.floorY - 22, 'Platsch! 🧹', '#f59e0b');
         }
       }
@@ -1946,9 +3039,10 @@
     // ==================== HUD SYNC ====================
     function updateHUD() {
       const lvl = state.level;
+      const modeTag = saveData.hardMode ? ' 🔥' : '';
       hudLevelTitle.textContent = lvl.endless
-        ? `∞ Gang ${state.wave} • ${state.score} Pkt`
-        : `Lv ${lvl.id}: ${lvl.name}`;
+        ? `∞ Gang ${state.wave}${modeTag} • ${state.score} Pkt`
+        : `Lv ${lvl.id}: ${lvl.name}${modeTag}`;
       hudSubInfo.textContent = `Sauberkeit: ${Math.max(0, Math.round(state.cleanliness))}% • ${state.score} Pkt`;
       hudTimer.textContent = lvl.endless ? `🏆 ${state.score}` : `⏱ ${Math.ceil(state.timeLeft)}s`;
 
@@ -1995,6 +3089,7 @@
       const L = getLayout();
       const T = state.toddler;
       const lvl = state.level;
+      const now = performance.now();
 
       // 1. Cozy Kitchen Background
       const grad = ctx.createLinearGradient(0, 0, 0, ch);
@@ -2048,7 +3143,7 @@
       // 3. Toddler Body & Bib
       const bodyW = L.headR * 1.75;
       const bodyY = L.headY + L.headR * 0.72;
-      ctx.fillStyle = '#fb7185'; // cute shirt
+      ctx.fillStyle = '#fb7185';
       roundRect(ctx, L.cx - bodyW / 2, bodyY, bodyW, L.trayTop - bodyY + 12, 24);
       ctx.fill();
 
@@ -2074,8 +3169,8 @@
       ctx.globalAlpha = 1;
 
       // 4. Toddler Head
-      const headOffsetX = T.headAngle * L.headR * 0.25;
-      const bounceY = T.mode === 'chewing' ? Math.sin(T.chewPhase) * 3 : (T.mode === 'distracted' ? Math.sin(performance.now() * 0.012) * 3 : 0);
+      const headOffsetX = T.headAngle * L.headR * 0.25 + (T.mode === 'sneeze_windup' ? Math.sin(now * 0.05) * 2.5 : 0);
+      const bounceY = T.mode === 'chewing' ? Math.sin(T.chewPhase) * 3 : (T.mode === 'distracted' ? Math.sin(now * 0.012) * 3 : 0);
       const hx = L.cx + headOffsetX;
       const hy = L.headY + bounceY;
 
@@ -2103,12 +3198,14 @@
       ctx.arc(hx, hy - L.headR * 1.04, L.headR * 0.2, 0, Math.PI * 2);
       ctx.fill();
 
-      // Rosy Cheeks
+      // Rosy Cheeks (puffed during sneeze_windup!)
       const faceShift = T.headAngle * L.headR * 0.42;
-      ctx.fillStyle = T.mode === 'yuck' ? 'rgba(239,68,68,0.35)' : 'rgba(251,113,133,0.32)';
+      const cheekRx = T.mode === 'sneeze_windup' ? L.headR * 0.24 : L.headR * 0.19;
+      const cheekRy = T.mode === 'sneeze_windup' ? L.headR * 0.16 : L.headR * 0.12;
+      ctx.fillStyle = (T.mode === 'yuck' || T.mode === 'sneeze_windup') ? 'rgba(239,68,68,0.4)' : 'rgba(251,113,133,0.32)';
       ctx.beginPath();
-      ctx.ellipse(hx + faceShift - L.headR * 0.46, hy + L.headR * 0.16, L.headR * 0.19, L.headR * 0.12, 0, 0, Math.PI * 2);
-      ctx.ellipse(hx + faceShift + L.headR * 0.46, hy + L.headR * 0.16, L.headR * 0.19, L.headR * 0.12, 0, 0, Math.PI * 2);
+      ctx.ellipse(hx + faceShift - L.headR * 0.46, hy + L.headR * 0.16, cheekRx, cheekRy, 0, 0, Math.PI * 2);
+      ctx.ellipse(hx + faceShift + L.headR * 0.46, hy + L.headR * 0.16, cheekRx, cheekRy, 0, 0, Math.PI * 2);
       ctx.fill();
 
       // Eyes (track spoon or rattle!)
@@ -2122,15 +3219,15 @@
 
       [-1, 1].forEach(side => {
         const ex = hx + faceShift + side * eyeSep;
-        if (T.blinking || T.mode === 'chewing' || T.mode === 'yuck') {
+        if (T.blinking || T.mode === 'chewing' || T.mode === 'yuck' || T.mode === 'sneeze_windup' || T.mode === 'sneezing') {
           ctx.strokeStyle = '#334155';
           ctx.lineWidth = 3;
           ctx.lineCap = 'round';
           ctx.beginPath();
-          if (T.mode === 'yuck') {
-            ctx.moveTo(ex - 7, eyeY - 4);
-            ctx.lineTo(ex + 5, eyeY);
-            ctx.lineTo(ex - 7, eyeY + 4);
+          if (T.mode === 'yuck' || T.mode === 'sneeze_windup' || T.mode === 'sneezing') {
+            ctx.moveTo(ex - side * 7, eyeY - 4);
+            ctx.lineTo(ex + side * 5, eyeY);
+            ctx.lineTo(ex - side * 7, eyeY + 4);
           } else {
             ctx.arc(ex, eyeY + 2, 7, Math.PI * 1.15, Math.PI * 1.85);
           }
@@ -2154,8 +3251,7 @@
         ctx.strokeStyle = '#78350f';
         ctx.lineWidth = 2.6;
         ctx.beginPath();
-        if (T.mode === 'slap_windup' || T.mode === 'slapping' || (T.reachingItem && T.willThrow)) {
-          // Mischievous / angry brows
+        if (T.mode === 'slap_windup' || T.mode === 'slapping' || T.mode === 'grab_windup' || T.mode === 'spoon_grab' || (T.reachingItem && T.willThrow)) {
           ctx.moveTo(ex - side * 9, eyeY - L.headR * 0.25);
           ctx.lineTo(ex + side * 8, eyeY - L.headR * 0.34);
         } else if (T.mode === 'head_turned') {
@@ -2167,16 +3263,41 @@
         ctx.stroke();
       });
 
+      // Little red nose during sneeze_windup / sneezing + pulsing TAP ring
+      if (T.mode === 'sneeze_windup' || T.mode === 'sneezing') {
+        const nx = hx + faceShift;
+        const ny = hy + L.headR * 0.08;
+        ctx.fillStyle = '#ef4444';
+        ctx.beginPath();
+        ctx.arc(nx, ny, L.headR * 0.12, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (T.mode === 'sneeze_windup') {
+          ctx.strokeStyle = '#ef4444';
+          ctx.lineWidth = 3.5;
+          ctx.setLineDash([6, 4]);
+          ctx.beginPath();
+          ctx.arc(hx, hy, L.headR * 1.12 + Math.sin(now * 0.025) * 4, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          ctx.font = '800 13px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#dc2626';
+          ctx.fillText('🤧 TIPP!', hx, hy - L.headR * 1.22);
+        }
+      }
+
       // Mouth + Target Ring when open & spoon active
       const mx = hx + faceShift;
       const my = hy + L.headR * 0.34;
 
-      if (state.spoon.active && state.spoon.loaded && (T.mode === 'mouth_open' || T.mode === 'distracted')) {
-        ctx.strokeStyle = 'rgba(34, 197, 94, 0.75)';
+      if (state.spoon.active && state.spoon.loaded && T.mode !== 'spoon_grab' && (T.mode === 'mouth_open' || T.mode === 'distracted')) {
+        ctx.strokeStyle = state.spoon.isHot ? 'rgba(239, 68, 68, 0.8)' : 'rgba(34, 197, 94, 0.75)';
         ctx.lineWidth = 3;
         ctx.setLineDash([5, 4]);
         ctx.beginPath();
-        ctx.arc(mx, my, L.headR * 0.36 + Math.sin(performance.now() * 0.01) * 3, 0, Math.PI * 2);
+        ctx.arc(mx, my, L.headR * 0.36 + Math.sin(now * 0.01) * 3, 0, Math.PI * 2);
         ctx.stroke();
         ctx.setLineDash([]);
       }
@@ -2188,13 +3309,11 @@
         ctx.beginPath();
         ctx.ellipse(mx, my, mw, mh, 0, 0, Math.PI * 2);
         ctx.fill();
-        // Little tongue
         ctx.fillStyle = '#f87171';
         ctx.beginPath();
         ctx.ellipse(mx, my + mh * 0.45, mw * 0.55, mh * 0.35, 0, 0, Math.PI * 2);
         ctx.fill();
       } else {
-        // Sealed / chewing / pouting mouth
         ctx.strokeStyle = '#7c2d12';
         ctx.lineWidth = 3.2;
         ctx.lineCap = 'round';
@@ -2221,19 +3340,33 @@
       });
       ctx.globalAlpha = 1;
 
-      // 5. Thought Bubble (Craving or Airplane hint)
+      // 5. Thought Bubble (Craving + Countdown Arc)
       if (lvl.cravings && state.craving && T.mode !== 'distracted') {
         const bx = Math.min(cw - 44, L.cx + L.headR + 34);
         const by = Math.max(46, L.headY - L.headR * 0.72);
+        const ratio = Math.max(0, Math.min(1, state.cravingTimer / Math.max(0.1, state.cravingMaxTimer)));
+        const ringColor = ratio > 0.5 ? '#22c55e' : (ratio > 0.25 ? '#f59e0b' : '#ef4444');
+
         ctx.fillStyle = '#ffffff';
-        ctx.strokeStyle = '#f59e0b';
+        ctx.strokeStyle = '#cbd5e1';
         ctx.lineWidth = 2.5;
         ctx.beginPath();
         ctx.arc(bx, by, 26, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
+
+        // Countdown progress arc around bubble
+        ctx.strokeStyle = ringColor;
+        ctx.lineWidth = 4;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.arc(bx, by, 26, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * ratio);
+        ctx.stroke();
+
         // Little bubble dots
         ctx.fillStyle = '#ffffff';
+        ctx.strokeStyle = ringColor;
+        ctx.lineWidth = 2;
         ctx.beginPath();
         ctx.arc(bx - 24, by + 20, 6, 0, Math.PI * 2);
         ctx.arc(bx - 32, by + 29, 3.5, 0, Math.PI * 2);
@@ -2248,7 +3381,7 @@
 
       // 6. Rattle & Water Visual Effects
       if (state.rattleAnim > 0) {
-        const rx = L.cx - L.headR - 26 + Math.sin(performance.now() * 0.025) * 10;
+        const rx = L.cx - L.headR - 26 + Math.sin(now * 0.025) * 10;
         const ry = L.headY - 22;
         ctx.font = '32px sans-serif';
         ctx.textAlign = 'center';
@@ -2274,7 +3407,7 @@
       roundRect(ctx, L.trayLeft + 8, L.trayTop + 6, L.trayW - 16, L.trayH - 12, 10);
       ctx.fill();
 
-      // 8. BLW Items on Tray
+      // 8. BLW Items on Tray (with IGITT ❌ badge if rejected)
       state.trayItems.forEach(item => {
         ctx.save();
         ctx.translate(item.x + (item.wobble || 0), item.y + 6);
@@ -2283,10 +3416,48 @@
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(FOODS[item.foodId].emoji, 0, 0);
+
+        if (state.igittFoods.includes(item.foodId)) {
+          ctx.fillStyle = '#ef4444';
+          ctx.beginPath();
+          ctx.arc(13, -12, 9, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 11px sans-serif';
+          ctx.fillText('✕', 13, -11.5);
+        }
         ctx.restore();
       });
 
-      // 9. Toddler Hands (Reaching for BLW OR Slapping!)
+      // 8b. Sippy Cup (right edge of tray)
+      if (state.cup.active) {
+        const C = state.cup;
+        const cy = C.state === 'falling' ? C.fallY : C.y;
+        drawSippyCup(ctx, C.x, cy, C.rot, C.state === 'tipping', now);
+      }
+
+      // 8c. Katze Minka (left edge of tray)
+      if (lvl.cat && state.cat.active) {
+        const K = state.cat;
+        ctx.save();
+        ctx.translate(K.x, K.y - 4);
+        if (K.progress > 0.35) {
+          ctx.strokeStyle = K.progress > 0.7 ? '#ef4444' : '#f59e0b';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(0, 0, 24 + Math.sin(now * 0.03) * 3, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.font = '28px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('🐱', 0, 0);
+        ctx.font = '15px sans-serif';
+        ctx.fillText('🐾', 16, 10);
+        ctx.restore();
+      }
+
+      // 9. Toddler Hands (Reaching, Slapping, Grabbing!)
       const leftHandBaseX = L.cx - L.headR * 0.85;
       const rightHandBaseX = L.cx + L.headR * 0.85;
       const handBaseY = L.trayTop - 2;
@@ -2309,19 +3480,61 @@
         const sx = T.slapSide < 0 ? leftHandBaseX - 18 : rightHandBaseX + 18;
         const sy = L.headY + 12;
         if (T.slapSide < 0) { lhx = sx; lhy = sy; } else { rhx = sx; rhy = sy; }
-        // Red telegraph warning ring!
         ctx.strokeStyle = 'rgba(239, 68, 68, 0.85)';
         ctx.lineWidth = 4;
         ctx.beginPath();
-        ctx.arc(sx, sy, 22 + Math.sin(performance.now() * 0.03) * 4, 0, Math.PI * 2);
+        ctx.arc(sx, sy, 22 + Math.sin(now * 0.03) * 4, 0, Math.PI * 2);
         ctx.stroke();
       } else if (T.mode === 'slapping') {
         if (T.slapSide < 0) { lhx = L.mouthX + 12; lhy = L.mouthY; }
         else { rhx = L.mouthX - 12; rhy = L.mouthY; }
+      } else if (T.mode === 'grab_windup') {
+        const gx = T.slapSide < 0 ? leftHandBaseX - 14 : rightHandBaseX + 14;
+        const gy = L.headY + 18;
+        if (T.slapSide < 0) { lhx = gx; lhy = gy; } else { rhx = gx; rhy = gy; }
+        ctx.strokeStyle = 'rgba(249, 115, 22, 0.9)';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(gx, gy, 22 + Math.sin(now * 0.03) * 4, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.font = '18px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('✊', gx, gy - 26);
+      } else if (T.mode === 'spoon_grab') {
+        const gx = T.grabbedSpoonX + T.grabTugOffset;
+        const gy = T.grabbedSpoonY;
+        if (T.slapSide < 0) { lhx = gx; lhy = gy; } else { rhx = gx; rhy = gy; }
+        // Draw grabbed spoon under toddler grip
+        drawSpoon(ctx, gx - 8, gy - 8, true, lvl.breiColor, false, 0, now);
       }
 
       drawHand(ctx, lhx, lhy);
       drawHand(ctx, rhx, rhy);
+
+      // Grab rescue ring & prompt on top of hand
+      if (T.mode === 'spoon_grab') {
+        const gx = T.grabbedSpoonX + T.grabTugOffset;
+        const gy = T.grabbedSpoonY;
+        const prog = Math.max(0, Math.min(1, 1 - T.grabResistance / 100));
+        ctx.strokeStyle = 'rgba(249, 115, 22, 0.35)';
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.arc(gx, gy, 28, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#10b981';
+        ctx.lineWidth = 5;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.arc(gx, gy, 28, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * prog);
+        ctx.stroke();
+
+        ctx.font = '800 12px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#ea580c';
+        ctx.fillText('WACKELN / TIPPEN!', gx, gy - 38);
+      }
 
       // 10. Hungry Dog Bello (Level 4+)
       if (lvl.dog) {
@@ -2341,7 +3554,6 @@
       state.fallingItems.forEach(it => {
         ctx.save();
         ctx.translate(it.x, it.y);
-        // Glowing catch ring
         ctx.fillStyle = 'rgba(250, 204, 21, 0.25)';
         ctx.strokeStyle = '#f59e0b';
         ctx.lineWidth = 2.5;
@@ -2358,11 +3570,12 @@
         ctx.restore();
       });
 
-      // 12. Active Spoon + Airplane Trail
-      if (state.spoon.active) {
-        // Trail
+      // 12. Active Spoon + Airplane / Cooling Trail
+      if (state.spoon.active && T.mode !== 'spoon_grab') {
         if (state.spoon.trail.length > 2) {
-          ctx.strokeStyle = state.spoon.airplaneCharge > 40 ? 'rgba(14,165,233,0.5)' : 'rgba(249,115,22,0.28)';
+          ctx.strokeStyle = state.spoon.isHot
+            ? 'rgba(239, 68, 68, 0.45)'
+            : (state.spoon.airplaneCharge > 40 ? 'rgba(14,165,233,0.5)' : 'rgba(249,115,22,0.28)');
           ctx.lineWidth = 6;
           ctx.lineCap = 'round';
           ctx.beginPath();
@@ -2372,7 +3585,7 @@
           });
           ctx.stroke();
         }
-        drawSpoon(ctx, state.spoon.x, state.spoon.y, state.spoon.loaded, lvl.breiColor);
+        drawSpoon(ctx, state.spoon.x, state.spoon.y, state.spoon.loaded, lvl.breiColor, state.spoon.isHot, state.spoon.coolProgress, now);
       }
 
       // 13. Screen Splatters
@@ -2388,7 +3601,6 @@
           ctx.arc(sp.x + b.dx, sp.y + b.dy, b.r, 0, Math.PI * 2);
           ctx.fill();
         });
-        // Little highlight
         ctx.fillStyle = 'rgba(255,255,255,0.35)';
         ctx.beginPath();
         ctx.arc(sp.x - sp.r * 0.28, sp.y - sp.r * 0.28, sp.r * 0.22, 0, Math.PI * 2);
@@ -2423,6 +3635,46 @@
       });
     }
 
+    function drawSippyCup(ctx, x, y, rot, isTipping, now) {
+      ctx.save();
+      ctx.translate(x, y);
+      if (isTipping) {
+        ctx.strokeStyle = 'rgba(239, 68, 68, 0.85)';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(0, -10, 22 + Math.sin(now * 0.03) * 3, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.rotate(rot);
+      // Cup body
+      ctx.fillStyle = '#38bdf8';
+      ctx.strokeStyle = '#0284c7';
+      ctx.lineWidth = 2;
+      roundRect(ctx, -10, -22, 20, 24, 5);
+      ctx.fill();
+      ctx.stroke();
+      // Handles
+      ctx.beginPath();
+      ctx.arc(-11, -12, 5, Math.PI * 0.5, Math.PI * 1.5);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(11, -12, 5, -Math.PI * 0.5, Math.PI * 0.5);
+      ctx.stroke();
+      // Lid & spout
+      ctx.fillStyle = '#0284c7';
+      roundRect(ctx, -11, -27, 22, 6, 3);
+      ctx.fill();
+      roundRect(ctx, -3, -33, 6, 7, 2);
+      ctx.fill();
+      ctx.restore();
+      if (isTipping) {
+        ctx.font = '800 13px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#dc2626';
+        ctx.fillText('🥤!', x + 4, y - 38);
+      }
+    }
+
     function drawHand(ctx, x, y) {
       ctx.fillStyle = '#fde2c4';
       ctx.strokeStyle = '#e5b894';
@@ -2433,9 +3685,28 @@
       ctx.stroke();
     }
 
-    function drawSpoon(ctx, x, y, loaded, breiColor) {
+    function drawSpoon(ctx, x, y, loaded, breiColor, isHot = false, coolProgress = 0, now = 0) {
       ctx.save();
       ctx.translate(x, y);
+
+      if (loaded && isHot) {
+        // Hot glow + cooling progress ring
+        ctx.strokeStyle = 'rgba(239, 68, 68, 0.75)';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(0, 0, 24, 0, Math.PI * 2);
+        ctx.stroke();
+
+        if (coolProgress > 0) {
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 4;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.arc(0, 0, 24, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, coolProgress));
+          ctx.stroke();
+        }
+      }
+
       // Handle pointing down-right so finger doesn't block view
       ctx.strokeStyle = '#94a3b8';
       ctx.lineWidth = 8;
@@ -2464,6 +3735,24 @@
         ctx.beginPath();
         ctx.arc(-5, -6, 3.5, 0, Math.PI * 2);
         ctx.fill();
+
+        if (isHot) {
+          // Animated steam wisps + PUSTEN hint
+          const lift = ((now * 0.03) % 14);
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+          ctx.lineWidth = 2;
+          [-7, 0, 7].forEach((sx, i) => {
+            const off = (lift + i * 4) % 14;
+            ctx.beginPath();
+            ctx.moveTo(sx, -12 - off);
+            ctx.quadraticCurveTo(sx + 4, -18 - off, sx - 2, -24 - off);
+            ctx.stroke();
+          });
+          ctx.font = '800 11px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#dc2626';
+          ctx.fillText('🔥 PUSTEN!', 0, -30);
+        }
       }
       ctx.restore();
     }
