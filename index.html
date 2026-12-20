@@ -2272,6 +2272,16 @@
       playSound('scoop');
     }
 
+    function finishHotBreiCooling(x, y) {
+      state.spoon.isHot = false;
+      state.breiHot = false;
+      state.spoon.coolProgress = 0;
+      spawnParticles(x, y, '#38bdf8', 10);
+      playSound('cool');
+      spawnPopup(x, y - 20, '💨 Abgekühlt!', '#0ea5e9');
+      syncFoodDockHighlights();
+    }
+
     // Handle pointerdown on canvas in strict priority order
     canvas.addEventListener('pointerdown', (e) => {
       if (!state.running || state.paused) return;
@@ -2452,17 +2462,11 @@
       state.spoon.trail.push({ x: nx, y: ny });
       if (state.spoon.trail.length > 16) state.spoon.trail.shift();
 
-      // Cool down hot Brei by waving in the air above tray
-      if (state.spoon.loaded && state.spoon.isHot && ny < L.trayTop + 12 && dist > 3) {
-        state.spoon.coolProgress += dist / 165;
+      // Cool down hot Brei by waving in the air
+      if (state.spoon.loaded && state.spoon.isHot && ny < ch - 12 && dist > 1) {
+        state.spoon.coolProgress += dist / 95;
         if (state.spoon.coolProgress >= 1) {
-          state.spoon.isHot = false;
-          state.breiHot = false;
-          state.spoon.coolProgress = 0;
-          spawnParticles(nx, ny, '#38bdf8', 10);
-          playSound('cool');
-          spawnPopup(nx, ny - 20, '💨 Abgekühlt!', '#0ea5e9');
-          syncFoodDockHighlights();
+          finishHotBreiCooling(nx, ny);
         }
       }
 
@@ -2567,6 +2571,12 @@
       if (state.spoon.airplaneActiveTimer > 0) state.spoon.airplaneActiveTimer = Math.max(0, state.spoon.airplaneActiveTimer - dt);
       if (state.spoon.slappedCooldown > 0) state.spoon.slappedCooldown = Math.max(0, state.spoon.slappedCooldown - dt);
       T.grabTugOffset *= Math.max(0, 1 - dt * 10);
+      if (state.spoon.active && state.spoon.loaded && state.spoon.isHot && state.spoon.y < ch - 12) {
+        state.spoon.coolProgress += dt * 0.45;
+        if (state.spoon.coolProgress >= 1) {
+          finishHotBreiCooling(state.spoon.x, state.spoon.y);
+        }
+      }
 
       // 3. Craving Impatience & Picky Timers
       const cravedOnTray = !!(lvl.cravings && state.craving && !state.igittFoods.includes(state.craving)
