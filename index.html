@@ -543,7 +543,7 @@
       {
         id: 5,
         name: 'Zahnungs-Tag',
-        subtitle: 'Picky Eater & schnelle Laune',
+        subtitle: 'Picky Eater & Kopfschüttel-Trotz',
         tier: 'Knifflig',
         emoji: '😖',
         breiColor: '#a855f7',
@@ -566,8 +566,9 @@
         picky: true,
         igittCount: 1,
         igittInterval: 16,
+        headShakeInterval: 18,
         bossSplatter: false,
-        tip: 'Zahnungs-Tag! Eine Zutat wird plötzlich mit ❌ als „IGITT!“ abgelehnt. Tippe IGITT-Stücke auf dem Tablett an, um sie wegzuwerfen, und halte mit 🥤 Wasser die Laune oben!'
+        tip: 'Zahnungs-Tag! Eine Zutat wird plötzlich mit ❌ als „IGITT!“ abgelehnt – tippe sie vom Tablett. Neu: 🙅 Kopfschütteln! Lenke mit 🧸 Rassel ab (oder ✈️ Flugzeug), damit es weiterisst!'
       },
       {
         id: 6,
@@ -597,6 +598,7 @@
         igittInterval: 15.5,
         hotBrei: true,
         hotBreiInterval: 12,
+        headShakeInterval: 17,
         bossSplatter: false,
         tip: 'Neu: Dampfender Tomatenbrei! Wenn 🔥 über dem Brei erscheint, wedle den Löffel ein paar Mal in der Luft zum Abkühlen (💨), bevor du fütterst – sonst verbrennt sich das Kind!'
       },
@@ -630,6 +632,7 @@
         hotBrei: true,
         hotBreiInterval: 13,
         sneezeInterval: 14,
+        headShakeInterval: 17,
         bossSplatter: false,
         tip: 'Hatschi-Alarm! Tippe schnell die Nase an (oder drücke 🧻 Tuch), wenn das Kind zum Niesen ausholt – sonst fliegt alles vom Tablett! Achtung: Jetzt kann auch Brei IGITT sein!'
       },
@@ -665,6 +668,7 @@
         sneezeInterval: 15,
         sippyCup: true,
         cupInterval: 12.5,
+        headShakeInterval: 16,
         bossSplatter: false,
         tip: 'Neu: Der Trinkbecher am rechten Tablett-Rand! Wenn er gefährlich kippt, tippe ihn schnell wieder aufrecht, sonst gibt es eine riesige Pfütze!'
       },
@@ -700,6 +704,7 @@
         hotBreiInterval: 12.5,
         sippyCup: true,
         cupInterval: 13,
+        headShakeInterval: 16,
         bossSplatter: false,
         tip: '„Ich selber!“ Schnappt sich das Kind den Löffel (✊), wackle wild oder tippe schnell zum Befreien! Außerdem sind jetzt bis zu 2 Zutaten gleichzeitig IGITT!'
       },
@@ -736,6 +741,7 @@
         hotBreiInterval: 12,
         cat: true,
         catInterval: 12,
+        headShakeInterval: 15.5,
         bossSplatter: false,
         tip: 'Katze Minka schleicht links ans Tablett und angelt nach Essen für Bello! Tippe sie schnell weg (Ksch!), und achte auf freche Doppel-Würfe!'
       },
@@ -775,6 +781,7 @@
         cupInterval: 12,
         cat: true,
         catInterval: 12.5,
+        headShakeInterval: 15,
         bossSplatter: true,
         splatterInterval: 10.5,
         tip: 'Bolognese-Chaos! Rote Spritzer fliegen automatisch an die Linse und ziehen Laune ab – wische sie weg, halte Becher & Minka in Schach und füttere flott!'
@@ -816,6 +823,7 @@
         cupInterval: 11.5,
         cat: true,
         catInterval: 11.5,
+        headShakeInterval: 14,
         bossSplatter: true,
         splatterInterval: 9.5,
         tip: 'Das große Kindergeburtstag-Finale! Alle Chaos-Faktoren sind aktiv, und Wünsche sind streng: Nicht-Gewünschtes verdirbt sogar die Laune!'
@@ -848,7 +856,7 @@
         igittCount: 1,
         igittInterval: 15,
         bossSplatter: false,
-        tip: 'Endlos-Modus! Mit jedem Gang wechseln Menü & Brei und neue Chaos-Mechaniken (🔥 Heißer Brei, 🤧 Niesen, 🥤 Becher, 🥄 Klau, 🐱 Minka) kommen dazu!'
+        tip: 'Endlos-Modus! Mit jedem Gang wechseln Menü & Brei und neue Chaos-Mechaniken (🔥 Heißer Brei, 🙅 Kopfschütteln, 🤧 Niesen, 🥤 Becher, 🥄 Klau, 🐱 Minka) kommen dazu!'
       }
     ];
 
@@ -1010,6 +1018,10 @@
         case 'grab':
           tone(240, 390, 0.11, 'square', 0.1, 0);
           tone(390, 290, 0.1, 'square', 0.09, 0.1);
+          break;
+        case 'headShake':
+          tone(380, 290, 0.11, 'triangle', 0.13, 0);
+          tone(340, 240, 0.13, 'triangle', 0.13, 0.13);
           break;
         case 'win':
           [523, 659, 784, 1046].forEach((f, i) => tone(f, f * 1.02, 0.18, 'triangle', 0.16, i * 0.11));
@@ -1283,19 +1295,21 @@
       sameFoodStreak: 0,
       trayCooldown: 0,
 
-      // Hot Brei, Sneeze & Boss periodic splatter
+      // Hot Brei, Sneeze, Head Shake & Boss periodic splatter
       breiHot: false,
       hotBreiTimer: 999,
       sneezeTimer: 999,
+      headShakeTimer: 999,
       bossSplatterTimer: 999,
 
       // Toddler state machine
       toddler: {
-        mode: 'mouth_open', // curious, mouth_open, head_turned, chewing, slap_windup, slapping, grab_windup, spoon_grab, sneeze_windup, sneezing, yuck, distracted
+        mode: 'mouth_open', // curious, mouth_open, head_turned, head_shake, chewing, slap_windup, slapping, grab_windup, spoon_grab, sneeze_windup, sneezing, yuck, distracted
         timer: 2.0,
         mouthOpenness: 0.4,
         headAngle: 0,
         chewPhase: 0,
+        shakePhase: 0,
         blinkTimer: 2.5,
         blinking: false,
         slapHandX: 0,
@@ -1383,7 +1397,7 @@
       maxCooldowns: {
         airplane: 8,
         water: 13,
-        rattle: 15,
+        rattle: 11,
         wipe: 9
       },
 
@@ -1580,6 +1594,7 @@
       state.breiHot = false;
       state.hotBreiTimer = lvl.hotBrei ? Math.max(4.0, (lvl.hotBreiInterval || 10) * 0.5) : 999;
       state.sneezeTimer = lvl.sneezeInterval ? Math.max(5.0, lvl.sneezeInterval * 0.65) : 999;
+      state.headShakeTimer = lvl.headShakeInterval ? Math.max(6.5, lvl.headShakeInterval * 0.65) : 999;
       state.bossSplatterTimer = lvl.bossSplatter ? Math.max(5.0, (lvl.splatterInterval || 9) * 0.65) : 999;
 
       state.toddler = {
@@ -1588,6 +1603,7 @@
         mouthOpenness: 1,
         headAngle: 0,
         chewPhase: 0,
+        shakePhase: 0,
         blinkTimer: 2.2,
         blinking: false,
         slapHandX: 0,
@@ -1882,6 +1898,8 @@
         lvl.hotBrei = true;
         lvl.hotBreiInterval = 11;
         lvl.pickyBrei = true;
+        if (!lvl.headShakeInterval) state.headShakeTimer = 7;
+        lvl.headShakeInterval = Math.max(12.5, 17 - state.wave * 0.7);
       }
       if (state.wave >= 3) {
         if (!lvl.sneezeInterval) state.sneezeTimer = 6;
@@ -2164,6 +2182,7 @@
         spawnPopup(L.cx, L.headY - 10, '🥤 +14% Laune!', '#0ea5e9');
       } else if (type === 'rattle') {
         state.rattleAnim = 3.0;
+        const brokeShake = state.toddler.mode === 'head_shake';
         if (state.toddler.mode === 'spoon_grab') {
           state.spoon.loaded = false;
           state.spoon.active = false;
@@ -2175,6 +2194,11 @@
         state.toddler.timer = 3.0;
         state.toddler.headAngle = 0;
         state.mood = Math.min(100, state.mood + 6);
+        if (brokeShake) {
+          const rPts = Math.round(85 * (saveData.hardMode ? 1.5 : 1));
+          state.score += rPts;
+          spawnPopup(L.cx, L.headY - L.headR - 8, `Abgelenkt! 🧸 +${rPts}`, '#7c3aed');
+        }
         playSound('rattle');
         setTimeout(() => playSound('giggle'), 180);
         showToast('🧸 Abgelenkt! Kein Schlagen & Werfen!', '#7c3aed');
@@ -2445,7 +2469,7 @@
       // Detect playful airplane swoop (curvy/fast motion above tray)
       if (state.spoon.loaded && ny < L.trayTop && dist > 6) {
         state.spoon.airplaneCharge = Math.min(100, state.spoon.airplaneCharge + dist * 0.28);
-        if (state.spoon.airplaneCharge >= 100 && state.toddler.mode === 'head_turned') {
+        if (state.spoon.airplaneCharge >= 100 && (state.toddler.mode === 'head_turned' || state.toddler.mode === 'head_shake')) {
           state.spoon.airplaneCharge = 0;
           state.spoon.airplaneActiveTimer = 2.4;
           state.toddler.mode = 'mouth_open';
@@ -2549,7 +2573,7 @@
         && state.trayItems.some(it => it.foodId === state.craving));
       if (lvl.cravings) {
         if (!cravedOnTray && T.mode !== 'distracted') {
-          state.cravingTimer -= dt;
+          state.cravingTimer -= dt * (T.mode === 'head_shake' ? 0.45 : 1);
         }
         if (state.cravingTimer <= 0) {
           state.mood = Math.max(0, state.mood - (lvl.cravingPenalty || 9));
@@ -2564,7 +2588,7 @@
         if (state.igittTimer <= 0) pickNewIgitt();
       }
 
-      // 4. Hot Brei, Sneeze Alarm & Boss Periodic Splatter
+      // 4. Hot Brei, Sneeze Alarm, Head Shake & Boss Periodic Splatter
       if (lvl.hotBrei) {
         state.hotBreiTimer -= dt * speedMult;
         if (state.hotBreiTimer <= 0) {
@@ -2589,6 +2613,25 @@
             showToast('🤧 Hatschi im Anflug! Nase antippen!', '#ea580c');
           } else {
             state.sneezeTimer = 1.0;
+          }
+        }
+      }
+
+      if (lvl.headShakeInterval) {
+        state.headShakeTimer -= dt * speedMult;
+        if (state.headShakeTimer <= 0) {
+          if (T.mode === 'mouth_open' || T.mode === 'curious' || T.mode === 'head_turned') {
+            state.headShakeTimer = lvl.headShakeInterval + (Math.random() - 0.5) * 4;
+            T.mode = 'head_shake';
+            T.timer = 5.5 * (saveData.hardMode ? 1.1 : 1);
+            T.shakePhase = 0;
+            T.reachingItem = null;
+            T.reachProgress = 0;
+            playSound('headShake');
+            showToast('🙅 Kopfschütteln! Lenke mit 🧸 Rassel ab!', '#7c3aed');
+            spawnPopup(L.cx, L.headY - L.headR - 8, 'Nein! Nein! 🙅', '#7c3aed');
+          } else {
+            state.headShakeTimer = 1.2;
           }
         }
       }
@@ -2716,7 +2759,7 @@
         T.blinkTimer = T.blinking ? 0.13 : (2.0 + Math.random() * 2.5);
       }
 
-      const timerRate = (T.mode === 'sneeze_windup' || T.mode === 'spoon_grab' || T.mode === 'slap_windup' || T.mode === 'grab_windup')
+      const timerRate = (T.mode === 'sneeze_windup' || T.mode === 'spoon_grab' || T.mode === 'slap_windup' || T.mode === 'grab_windup' || T.mode === 'head_shake')
         ? 1
         : speedMult;
       T.timer -= dt * timerRate;
@@ -2732,6 +2775,10 @@
         T.mouthOpenness += (0 - T.mouthOpenness) * Math.min(1, dt * 10);
         const targetAng = T.slapSide * 0.72;
         T.headAngle += (targetAng - T.headAngle) * Math.min(1, dt * 6);
+      } else if (T.mode === 'head_shake') {
+        T.shakePhase += dt * 16;
+        T.headAngle = Math.sin(T.shakePhase) * 0.62;
+        T.mouthOpenness += (0 - T.mouthOpenness) * Math.min(1, dt * 12);
       } else if (T.mode === 'slap_windup' || T.mode === 'grab_windup') {
         T.windupAge += dt;
         T.mouthOpenness += (0.1 - T.mouthOpenness) * Math.min(1, dt * 8);
@@ -2902,7 +2949,7 @@
               state.spoon.pointerId = null;
               triggerFeedSuccess('brei', L.mouthX, L.mouthY);
             }
-          } else if (T.mode === 'head_turned') {
+          } else if (T.mode === 'head_turned' || T.mode === 'head_shake') {
             // Bumped cheek!
             state.spoon.loaded = false;
             state.spoon.active = false;
@@ -2912,7 +2959,12 @@
             state.mood = Math.max(0, state.mood - 5);
             addFaceSmudge(lvl.breiColor);
             playSound('splat');
-            spawnPopup(L.mouthX, L.mouthY - 20, 'Kopf weggedreht! 🙈', '#f59e0b');
+            spawnPopup(
+              L.mouthX,
+              L.mouthY - 20,
+              T.mode === 'head_shake' ? 'Kopfschütteln! Nutz 🧸!' : 'Kopf weggedreht! 🙈',
+              T.mode === 'head_shake' ? '#7c3aed' : '#f59e0b'
+            );
           }
         }
       }
@@ -2932,7 +2984,7 @@
         T.timer = Math.max(T.timer, 2.4);
       }
 
-      const busyModes = new Set(['chewing', 'slap_windup', 'slapping', 'grab_windup', 'spoon_grab', 'sneeze_windup', 'sneezing', 'yuck', 'head_turned']);
+      const busyModes = new Set(['chewing', 'slap_windup', 'slapping', 'grab_windup', 'spoon_grab', 'sneeze_windup', 'sneezing', 'yuck', 'head_turned', 'head_shake']);
 
       if (T.reachingItem && busyModes.has(T.mode)) {
         T.reachingItem = null;
@@ -2943,7 +2995,7 @@
       if (T.reachingItem && cravedItem && T.reachingItem !== cravedItem && T.reachingItem.foodId !== state.craving) {
         T.reachingItem = cravedItem;
         T.reachProgress = 0;
-        T.willThrow = false;
+        T.willThrow = T.mode !== 'distracted' && state.cravingTimer > 3.5 && Math.random() < lvl.throwChance * 0.55;
       }
 
       if (!T.reachingItem && state.trayItems.length > 0 && !busyModes.has(T.mode)) {
@@ -2952,7 +3004,10 @@
         T.reachProgress = 0;
         const isIgitt = state.igittFoods.includes(chosen.foodId);
         const isCravedItem = !!(lvl.cravings && state.craving && chosen.foodId === state.craving && !isIgitt);
-        const canThrow = T.mode !== 'distracted' && !isCravedItem && (isIgitt || Math.random() < lvl.throwChance);
+        const effectiveThrowChance = isCravedItem
+          ? (state.cravingTimer > 3.5 ? lvl.throwChance * 0.55 : 0)
+          : lvl.throwChance;
+        const canThrow = T.mode !== 'distracted' && (isIgitt || Math.random() < effectiveThrowChance);
         T.willThrow = canThrow;
       }
 
@@ -2974,6 +3029,9 @@
             T.reachProgress = 0;
 
             if (T.willThrow) {
+              if (lvl.cravings && item.foodId === state.craving) {
+                state.cravingTimer = Math.min(state.cravingMaxTimer, state.cravingTimer + 2.5);
+              }
               const throwDir = (Math.random() < 0.5 ? -1 : 1);
               state.fallingItems.push({
                 id: nextEntityId++,
@@ -3135,6 +3193,7 @@
           btn.disabled = false;
         }
       });
+      trickBtns.rattle.classList.toggle('crave-glow', state.toddler.mode === 'head_shake' && state.cooldowns.rattle <= 0);
     }
 
     // ==================== CANVAS RENDERER ====================
@@ -3273,12 +3332,12 @@
 
       [-1, 1].forEach(side => {
         const ex = hx + faceShift + side * eyeSep;
-        if (T.blinking || T.mode === 'chewing' || T.mode === 'yuck' || T.mode === 'sneeze_windup' || T.mode === 'sneezing') {
+        if (T.blinking || T.mode === 'chewing' || T.mode === 'yuck' || T.mode === 'sneeze_windup' || T.mode === 'sneezing' || T.mode === 'head_shake') {
           ctx.strokeStyle = '#334155';
           ctx.lineWidth = 3;
           ctx.lineCap = 'round';
           ctx.beginPath();
-          if (T.mode === 'yuck' || T.mode === 'sneeze_windup' || T.mode === 'sneezing') {
+          if (T.mode === 'yuck' || T.mode === 'sneeze_windup' || T.mode === 'sneezing' || T.mode === 'head_shake') {
             ctx.moveTo(ex - side * 7, eyeY - 4);
             ctx.lineTo(ex + side * 5, eyeY);
             ctx.lineTo(ex - side * 7, eyeY + 4);
@@ -3305,7 +3364,7 @@
         ctx.strokeStyle = '#78350f';
         ctx.lineWidth = 2.6;
         ctx.beginPath();
-        if (T.mode === 'slap_windup' || T.mode === 'slapping' || T.mode === 'grab_windup' || T.mode === 'spoon_grab' || (T.reachingItem && T.willThrow)) {
+        if (T.mode === 'slap_windup' || T.mode === 'slapping' || T.mode === 'grab_windup' || T.mode === 'spoon_grab' || T.mode === 'head_shake' || (T.reachingItem && T.willThrow)) {
           ctx.moveTo(ex - side * 9, eyeY - L.headR * 0.25);
           ctx.lineTo(ex + side * 8, eyeY - L.headR * 0.34);
         } else if (T.mode === 'head_turned') {
@@ -3316,6 +3375,36 @@
         }
         ctx.stroke();
       });
+
+      // Head shake visual ring, motion lines & rattle hint
+      if (T.mode === 'head_shake') {
+        ctx.save();
+        ctx.strokeStyle = '#7c3aed';
+        ctx.lineWidth = 3;
+        ctx.setLineDash([6, 4]);
+        ctx.beginPath();
+        ctx.arc(hx, hy, L.headR * 1.12 + Math.sin(now * 0.022) * 3.5, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Curved shake motion lines on left and right of head
+        ctx.lineWidth = 2.5;
+        ctx.lineCap = 'round';
+        ctx.globalAlpha = 0.75;
+        [-1, 1].forEach(side => {
+          const arcCenter = side < 0 ? Math.PI : 0;
+          ctx.beginPath();
+          ctx.arc(hx, hy, L.headR * 1.26, arcCenter - 0.38, arcCenter + 0.38);
+          ctx.stroke();
+        });
+        ctx.globalAlpha = 1;
+
+        ctx.font = '800 13px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#7c3aed';
+        ctx.fillText('🙅 NEIN! → 🧸', L.cx, hy - L.headR * 1.24);
+        ctx.restore();
+      }
 
       // Little red nose during sneeze_windup / sneezing + pulsing TAP ring
       if (T.mode === 'sneeze_windup' || T.mode === 'sneezing') {
